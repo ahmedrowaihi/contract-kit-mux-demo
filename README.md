@@ -11,6 +11,7 @@ Demo consumer of [contract-kit](https://github.com/ahmedrowaihi/contract-kit) â€
 | [`go/sdk/`](./go/sdk) | [`@ahmedrowaihi/openapi-go`](https://www.npmjs.com/package/@ahmedrowaihi/openapi-go) | `github.com/ahmedrowaihi/contract-kit-mux-demo/go/sdk` |
 | [`kotlin/sdk/`](./kotlin/sdk) | [`@ahmedrowaihi/openapi-kotlin`](https://www.npmjs.com/package/@ahmedrowaihi/openapi-kotlin) | `com.mux.sdk` |
 | [`swift/sdk/`](./swift/sdk) | [`@ahmedrowaihi/openapi-swift`](https://www.npmjs.com/package/@ahmedrowaihi/openapi-swift) | `MuxSDK` (SwiftPM target) |
+| [`typescript/sdk/`](./typescript/sdk) | [`@ahmedrowaihi/openapi-typescript`](https://www.npmjs.com/package/@ahmedrowaihi/openapi-typescript) (wraps [`@hey-api/openapi-ts`](https://www.npmjs.com/package/@hey-api/openapi-ts)) | regular TypeScript module |
 
 ## Quick taste â€” Go
 

@@ -38,10 +38,14 @@ jobs:
           # `include` (vs. mixing matrix axes + include) avoids the
           # auto-expansion behaviour where unmatched include entries get
           # appended as extra combinations.
+          # `manifest` per target —
+          #   go     → emits go.mod with this module path
+          #   kotlin → "true" toggles build.gradle.kts + settings.gradle.kts
+          #   swift  → emits Package.swift with this package name
           all='[
-            { "target": "go",     "output": "go/sdk",     "package-name": "mux" },
-            { "target": "kotlin", "output": "kotlin/sdk", "package-name": "com.mux.sdk" },
-            { "target": "swift",  "output": "swift/sdk",  "package-name": "" }
+            { "target": "go",     "output": "go/sdk",     "package-name": "mux",         "manifest": "github.com/ahmedrowaihi/contract-kit-mux-demo/go/sdk" },
+            { "target": "kotlin", "output": "kotlin/sdk", "package-name": "com.mux.sdk", "manifest": "true" },
+            { "target": "swift",  "output": "swift/sdk",  "package-name": "",            "manifest": "MuxSDK" }
           ]'
           if [ "$INPUT" = "all" ]; then
             matrix=$(echo "$all" | jq -c .)
@@ -66,6 +70,7 @@ jobs:
           input: https://www.mux.com/full-combined-spec.json
           output: ${{ matrix.output }}
           package-name: ${{ matrix.package-name }}
+          manifest: ${{ matrix.manifest }}
           commit-strategy: pull-request
           commit-message: 'chore: regenerate ${{ matrix.target }} SDK from Mux spec'
           pr-title: 'chore: regenerate ${{ matrix.target }} SDK from Mux spec'

@@ -17,6 +17,7 @@ on:
           - go
           - kotlin
           - swift
+          - typescript
 
 permissions:
   contents: write
@@ -43,9 +44,10 @@ jobs:
           #   kotlin → "true" toggles build.gradle.kts + settings.gradle.kts
           #   swift  → emits Package.swift with this package name
           all='[
-            { "target": "go",     "output": "go/sdk",     "package-name": "mux",         "manifest": "github.com/ahmedrowaihi/contract-kit-mux-demo/go/sdk" },
-            { "target": "kotlin", "output": "kotlin/sdk", "package-name": "com.mux.sdk", "manifest": "true" },
-            { "target": "swift",  "output": "swift/sdk",  "package-name": "",            "manifest": "MuxSDK" }
+            { "target": "go",         "output": "go/sdk",         "package-name": "mux",         "manifest": "github.com/ahmedrowaihi/contract-kit-mux-demo/go/sdk" },
+            { "target": "kotlin",     "output": "kotlin/sdk",     "package-name": "com.mux.sdk", "manifest": "true" },
+            { "target": "swift",      "output": "swift/sdk",      "package-name": "",            "manifest": "MuxSDK" },
+            { "target": "typescript", "output": "typescript/sdk", "package-name": "",            "manifest": "" }
           ]'
           if [ "$INPUT" = "all" ]; then
             matrix=$(echo "$all" | jq -c .)

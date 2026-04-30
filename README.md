@@ -51,7 +51,3 @@ Trigger it from the **Actions → Regenerate SDKs** tab:
 3. The workflow opens a per-language PR (`regen/go`, `regen/kotlin`, `regen/swift`) with the diff against the current SDK.
 
 Each PR is scoped to one language, so reviewers can land them independently.
-
-## Why this exists
-
-contract-kit's [`@ahmedrowaihi/openapi-{go,kotlin,swift}`](https://github.com/ahmedrowaihi/contract-kit) generators target stdlib-first idiomatic SDKs (Go: `net/http` + `encoding/json` + `context.Context`; Kotlin: OkHttp + kotlinx-serialization + `suspend`; Swift: URLSession + `Codable` + `async throws`). Real-world specs surface bugs that fixture-driven testing misses — Mux's spec, for example, was the first to flag PHP-style `timeframe[]` query param names and integer-valued enums (`0 | 90 | 180 | 270`). Keeping a real demo repo lets us catch the next class of issues before users do.

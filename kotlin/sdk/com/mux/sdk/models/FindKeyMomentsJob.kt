@@ -1,0 +1,19 @@
+package com.mux.sdk.models
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+public data class FindKeyMomentsJob(
+    public val id: String,
+    public val passthrough: String? = null,
+    @SerialName("units_consumed") public val unitsConsumed: Int,
+    @SerialName("created_at") public val createdAt: Int,
+    @SerialName("updated_at") public val updatedAt: Int,
+    public val workflow: FindKeyMomentsJob_Workflow,
+    public val parameters: FindKeyMomentsJobParameters,
+    public val status: JobStatus,
+    public val outputs: FindKeyMomentsJobOutputs? = null,
+    public val errors: List<JobError>? = null,
+    public val resources: Resources? = null,
+)

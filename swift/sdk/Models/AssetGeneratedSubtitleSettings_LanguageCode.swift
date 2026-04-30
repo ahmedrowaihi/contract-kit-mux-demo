@@ -1,0 +1,27 @@
+import Foundation
+
+public enum AssetGeneratedSubtitleSettings_LanguageCode: String, Codable {
+    case en = "en"
+    case es = "es"
+    case it = "it"
+    case pt = "pt"
+    case de = "de"
+    case fr = "fr"
+    case pl = "pl"
+    case ru = "ru"
+    case nl = "nl"
+    case ca = "ca"
+    case tr = "tr"
+    case sv = "sv"
+    case uk = "uk"
+    case no = "no"
+    case fi = "fi"
+    case sk = "sk"
+    case el = "el"
+    case cs = "cs"
+    case hr = "hr"
+    case da = "da"
+    case ro = "ro"
+    case bg = "bg"
+    case auto = "auto"
+}

@@ -1,0 +1,71 @@
+name: Regenerate SDKs
+
+# Manual-only — trigger from the Actions tab when you want to pull the
+# latest Mux spec and open a per-language PR with the regen diff. Each
+# target gets its own PR so reviewers can scope to one language at a
+# time.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Which SDK to regenerate'
+        type: choice
+        required: true
+        default: 'all'
+        options:
+          - all
+          - go
+          - kotlin
+          - swift
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  resolve-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.pick.outputs.targets }}
+    steps:
+      - id: pick
+        shell: bash
+        env:
+          INPUT: ${{ inputs.target }}
+        run: |
+          if [ "$INPUT" = "all" ]; then
+            echo 'targets=["go","kotlin","swift"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "targets=[\"$INPUT\"]" >> "$GITHUB_OUTPUT"
+          fi
+
+  regen:
+    needs: resolve-matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.resolve-matrix.outputs.targets) }}
+        include:
+          - target: go
+            output: go/sdk
+            package-name: mux
+          - target: kotlin
+            output: kotlin/sdk
+            package-name: com.mux.sdk
+          - target: swift
+            output: swift/sdk
+            package-name: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ahmedrowaihi/contract-kit/actions/sdk-regen@sdk-regen-v1
+        with:
+          target: ${{ matrix.target }}
+          input: https://www.mux.com/full-combined-spec.json
+          output: ${{ matrix.output }}
+          package-name: ${{ matrix.package-name }}
+          commit-strategy: pull-request
+          commit-message: 'chore: regenerate ${{ matrix.target }} SDK from Mux spec'
+          pr-title: 'chore: regenerate ${{ matrix.target }} SDK from Mux spec'
+          pr-branch: regen/${{ matrix.target }}

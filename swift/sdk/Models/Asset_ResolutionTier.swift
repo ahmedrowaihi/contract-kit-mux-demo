@@ -1,0 +1,9 @@
+import Foundation
+
+public enum Asset_ResolutionTier: String, Codable {
+    case audioOnly = "audio-only"
+    case _720p = "720p"
+    case _1080p = "1080p"
+    case _1440p = "1440p"
+    case _2160p = "2160p"
+}

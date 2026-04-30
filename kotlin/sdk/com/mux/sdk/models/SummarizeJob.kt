@@ -1,0 +1,19 @@
+package com.mux.sdk.models
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+public data class SummarizeJob(
+    public val id: String,
+    public val passthrough: String? = null,
+    @SerialName("units_consumed") public val unitsConsumed: Int,
+    @SerialName("created_at") public val createdAt: Int,
+    @SerialName("updated_at") public val updatedAt: Int,
+    public val workflow: SummarizeJob_Workflow,
+    public val parameters: SummarizeJobParameters,
+    public val status: JobStatus,
+    public val outputs: SummarizeJobOutputs? = null,
+    public val errors: List<JobError>? = null,
+    public val resources: Resources? = null,
+)

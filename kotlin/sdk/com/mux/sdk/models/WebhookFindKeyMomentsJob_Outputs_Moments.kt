@@ -10,6 +10,7 @@ public data class WebhookFindKeyMomentsJob_Outputs_Moments(
     public val cues: List<WebhookFindKeyMomentsJob_Outputs_Moments_Cues>,
     @SerialName("overall_score") public val overallScore: Double,
     public val title: String,
+    @SerialName("quotable_segment") public val quotableSegment: WebhookFindKeyMomentsJob_Outputs_Moments_QuotableSegment? = null,
     @SerialName("audible_narrative") public val audibleNarrative: String,
     @SerialName("notable_audible_concepts") public val notableAudibleConcepts: List<String>,
     @SerialName("visual_narrative") public val visualNarrative: String? = null,

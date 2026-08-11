@@ -10,7 +10,6 @@ public data class AssetOptions(
     @SerialName("playback_policy") public val playbackPolicy: List<PlaybackPolicy>? = null,
     @SerialName("playback_policies") public val playbackPolicies: List<PlaybackPolicy>? = null,
     @SerialName("advanced_playback_policies") public val advancedPlaybackPolicies: List<CreatePlaybackIDRequest>? = null,
-    @SerialName("per_title_encode") public val perTitleEncode: Boolean? = null,
     public val passthrough: String? = null,
     @SerialName("mp4_support") public val mp4Support: AssetOptions_Mp4Support? = null,
     @SerialName("normalize_audio") public val normalizeAudio: Boolean? = null,
@@ -22,4 +21,6 @@ public data class AssetOptions(
     @SerialName("static_renditions") public val staticRenditions: List<CreateStaticRenditionRequest>? = null,
     public val meta: AssetMetadata? = null,
     @SerialName("copy_overlays") public val copyOverlays: Boolean? = null,
+    public val directives: List<AssetDirective>? = null,
+    @SerialName("generate_shots") public val generateShots: Boolean? = null,
 )

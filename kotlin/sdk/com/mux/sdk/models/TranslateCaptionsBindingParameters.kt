@@ -1,0 +1,10 @@
+package com.mux.sdk.models
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+public data class TranslateCaptionsBindingParameters(
+    @SerialName("to_language_code") public val toLanguageCode: String,
+    @SerialName("upload_to_mux") public val uploadToMux: Boolean? = null,
+)

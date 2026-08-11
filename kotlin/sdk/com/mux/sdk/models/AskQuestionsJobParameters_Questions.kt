@@ -7,4 +7,5 @@ import kotlinx.serialization.Serializable
 public data class AskQuestionsJobParameters_Questions(
     public val question: String,
     @SerialName("answer_options") public val answerOptions: List<String>? = null,
+    @SerialName("free_form_reply") public val freeFormReply: Boolean? = null,
 )

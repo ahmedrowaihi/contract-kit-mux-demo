@@ -8,6 +8,7 @@ public data class AskQuestionsJob(
     public val id: String,
     public val passthrough: String? = null,
     @SerialName("units_consumed") public val unitsConsumed: Int,
+    public val directive: JobDirectiveContext? = null,
     @SerialName("created_at") public val createdAt: Int,
     @SerialName("updated_at") public val updatedAt: Int,
     public val workflow: AskQuestionsJob_Workflow,

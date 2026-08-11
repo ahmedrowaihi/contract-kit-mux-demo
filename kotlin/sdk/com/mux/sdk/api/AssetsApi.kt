@@ -243,4 +243,42 @@ public interface AssetsApi {
         body: GenerateTrackSubtitlesRequest,
         options: RequestOptions
     ): Pair<GenerateTrackSubtitlesResponse, Response>
+
+    /** GET /video/v1/assets/{ASSET_ID}/shots */
+    suspend fun getAssetShots(
+        ASSETID: String,
+        options: RequestOptions
+    ): GetAssetShotsResponse
+
+    /** GET /video/v1/assets/{ASSET_ID}/shots */
+    suspend fun getAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions
+    ): Pair<GetAssetShotsResponse, Response>
+
+    /** POST /video/v1/assets/{ASSET_ID}/shots */
+    suspend fun generateAssetShots(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions
+    ): GenerateAssetShotsResponse
+
+    /** POST /video/v1/assets/{ASSET_ID}/shots */
+    suspend fun generateAssetShotsWithResponse(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions
+    ): Pair<GenerateAssetShotsResponse, Response>
+
+    /** DELETE /video/v1/assets/{ASSET_ID}/shots */
+    suspend fun deleteAssetShots(
+        ASSETID: String,
+        options: RequestOptions
+    )
+
+    /** DELETE /video/v1/assets/{ASSET_ID}/shots */
+    suspend fun deleteAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions
+    ): Response
 }

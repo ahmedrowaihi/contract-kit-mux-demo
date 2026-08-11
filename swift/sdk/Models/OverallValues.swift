@@ -5,14 +5,14 @@ public struct OverallValues: Codable {
     public let totalWatchTime: Int64
     public let totalViews: Int64
     public let totalPlayingTime: Int64
-    public let globalValue: Double
+    public let globalValue: Double?
 
     public init(
         value: Double,
         totalWatchTime: Int64,
         totalViews: Int64,
         totalPlayingTime: Int64,
-        globalValue: Double
+        globalValue: Double? = nil
     ) {
         self.value = value
         self.totalWatchTime = totalWatchTime

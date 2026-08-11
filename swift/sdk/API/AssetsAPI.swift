@@ -240,4 +240,42 @@ public protocol AssetsAPI {
         body: GenerateTrackSubtitlesRequest,
         options: RequestOptions
     ) async throws -> (GenerateTrackSubtitlesResponse, HTTPURLResponse)
+
+    /// GET /video/v1/assets/{ASSET_ID}/shots
+    func getAssetShots(
+        ASSETID: String,
+        options: RequestOptions
+    ) async throws -> GetAssetShotsResponse
+
+    /// GET /video/v1/assets/{ASSET_ID}/shots
+    func getAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions
+    ) async throws -> (GetAssetShotsResponse, HTTPURLResponse)
+
+    /// POST /video/v1/assets/{ASSET_ID}/shots
+    func generateAssetShots(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions
+    ) async throws -> GenerateAssetShotsResponse
+
+    /// POST /video/v1/assets/{ASSET_ID}/shots
+    func generateAssetShotsWithResponse(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions
+    ) async throws -> (GenerateAssetShotsResponse, HTTPURLResponse)
+
+    /// DELETE /video/v1/assets/{ASSET_ID}/shots
+    func deleteAssetShots(
+        ASSETID: String,
+        options: RequestOptions
+    ) async throws
+
+    /// DELETE /video/v1/assets/{ASSET_ID}/shots
+    func deleteAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions
+    ) async throws -> HTTPURLResponse
 }

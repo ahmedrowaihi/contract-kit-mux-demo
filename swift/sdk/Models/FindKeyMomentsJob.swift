@@ -4,6 +4,7 @@ public struct FindKeyMomentsJob: Codable {
     public let id: String
     public let passthrough: String?
     public let unitsConsumed: Int
+    public let directive: JobDirectiveContext?
     public let createdAt: Int
     public let updatedAt: Int
     public let workflow: FindKeyMomentsJob_Workflow
@@ -17,6 +18,7 @@ public struct FindKeyMomentsJob: Codable {
         id: String,
         passthrough: String? = nil,
         unitsConsumed: Int,
+        directive: JobDirectiveContext? = nil,
         createdAt: Int,
         updatedAt: Int,
         workflow: FindKeyMomentsJob_Workflow,
@@ -29,6 +31,7 @@ public struct FindKeyMomentsJob: Codable {
         self.id = id
         self.passthrough = passthrough
         self.unitsConsumed = unitsConsumed
+        self.directive = directive
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.workflow = workflow
@@ -43,6 +46,7 @@ public struct FindKeyMomentsJob: Codable {
         case id
         case passthrough
         case unitsConsumed = "units_consumed"
+        case directive
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case workflow

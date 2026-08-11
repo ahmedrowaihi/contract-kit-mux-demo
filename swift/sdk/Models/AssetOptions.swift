@@ -6,7 +6,6 @@ public struct AssetOptions: Codable {
     public let playbackPolicy: [PlaybackPolicy]?
     public let playbackPolicies: [PlaybackPolicy]?
     public let advancedPlaybackPolicies: [CreatePlaybackIDRequest]?
-    public let perTitleEncode: Bool?
     public let passthrough: String?
     public let mp4Support: AssetOptions_Mp4Support?
     public let normalizeAudio: Bool?
@@ -18,6 +17,8 @@ public struct AssetOptions: Codable {
     public let staticRenditions: [CreateStaticRenditionRequest]?
     public let meta: AssetMetadata?
     public let copyOverlays: Bool?
+    public let directives: [AssetDirective]?
+    public let generateShots: Bool?
 
     public init(
         input: [InputSettings]? = nil,
@@ -25,7 +26,6 @@ public struct AssetOptions: Codable {
         playbackPolicy: [PlaybackPolicy]? = nil,
         playbackPolicies: [PlaybackPolicy]? = nil,
         advancedPlaybackPolicies: [CreatePlaybackIDRequest]? = nil,
-        perTitleEncode: Bool? = nil,
         passthrough: String? = nil,
         mp4Support: AssetOptions_Mp4Support? = nil,
         normalizeAudio: Bool? = nil,
@@ -36,14 +36,15 @@ public struct AssetOptions: Codable {
         videoQuality: AssetOptions_VideoQuality? = nil,
         staticRenditions: [CreateStaticRenditionRequest]? = nil,
         meta: AssetMetadata? = nil,
-        copyOverlays: Bool? = nil
+        copyOverlays: Bool? = nil,
+        directives: [AssetDirective]? = nil,
+        generateShots: Bool? = nil
     ) {
         self.input = input
         self.inputs = inputs
         self.playbackPolicy = playbackPolicy
         self.playbackPolicies = playbackPolicies
         self.advancedPlaybackPolicies = advancedPlaybackPolicies
-        self.perTitleEncode = perTitleEncode
         self.passthrough = passthrough
         self.mp4Support = mp4Support
         self.normalizeAudio = normalizeAudio
@@ -55,6 +56,8 @@ public struct AssetOptions: Codable {
         self.staticRenditions = staticRenditions
         self.meta = meta
         self.copyOverlays = copyOverlays
+        self.directives = directives
+        self.generateShots = generateShots
     }
 
     enum CodingKeys: String, CodingKey {
@@ -63,7 +66,6 @@ public struct AssetOptions: Codable {
         case playbackPolicy = "playback_policy"
         case playbackPolicies = "playback_policies"
         case advancedPlaybackPolicies = "advanced_playback_policies"
-        case perTitleEncode = "per_title_encode"
         case passthrough
         case mp4Support = "mp4_support"
         case normalizeAudio = "normalize_audio"
@@ -75,5 +77,7 @@ public struct AssetOptions: Codable {
         case staticRenditions = "static_renditions"
         case meta
         case copyOverlays = "copy_overlays"
+        case directives
+        case generateShots = "generate_shots"
     }
 }

@@ -4,7 +4,6 @@ public struct WebhookLiveStream_NewAssetSettings: Codable {
     public let inputs: [WebhookLiveStream_NewAssetSettings_Inputs]?
     public let playbackPolicies: [WebhookLiveStream_NewAssetSettings_PlaybackPolicies]?
     public let advancedPlaybackPolicies: [WebhookLiveStream_NewAssetSettings_AdvancedPlaybackPolicies]?
-    public let perTitleEncode: Bool?
     public let passthrough: String?
     public let mp4Support: WebhookLiveStream_NewAssetSettings_Mp4Support?
     public let normalizeAudio: Bool?
@@ -16,12 +15,13 @@ public struct WebhookLiveStream_NewAssetSettings: Codable {
     public let staticRenditions: [WebhookLiveStream_NewAssetSettings_StaticRenditions]?
     public let meta: WebhookLiveStream_NewAssetSettings_Meta?
     public let copyOverlays: Bool?
+    public let directives: [WebhookLiveStream_NewAssetSettings_Directives]?
+    public let generateShots: Bool?
 
     public init(
         inputs: [WebhookLiveStream_NewAssetSettings_Inputs]? = nil,
         playbackPolicies: [WebhookLiveStream_NewAssetSettings_PlaybackPolicies]? = nil,
         advancedPlaybackPolicies: [WebhookLiveStream_NewAssetSettings_AdvancedPlaybackPolicies]? = nil,
-        perTitleEncode: Bool? = nil,
         passthrough: String? = nil,
         mp4Support: WebhookLiveStream_NewAssetSettings_Mp4Support? = nil,
         normalizeAudio: Bool? = nil,
@@ -32,12 +32,13 @@ public struct WebhookLiveStream_NewAssetSettings: Codable {
         videoQuality: WebhookLiveStream_NewAssetSettings_VideoQuality? = nil,
         staticRenditions: [WebhookLiveStream_NewAssetSettings_StaticRenditions]? = nil,
         meta: WebhookLiveStream_NewAssetSettings_Meta? = nil,
-        copyOverlays: Bool? = nil
+        copyOverlays: Bool? = nil,
+        directives: [WebhookLiveStream_NewAssetSettings_Directives]? = nil,
+        generateShots: Bool? = nil
     ) {
         self.inputs = inputs
         self.playbackPolicies = playbackPolicies
         self.advancedPlaybackPolicies = advancedPlaybackPolicies
-        self.perTitleEncode = perTitleEncode
         self.passthrough = passthrough
         self.mp4Support = mp4Support
         self.normalizeAudio = normalizeAudio
@@ -49,13 +50,14 @@ public struct WebhookLiveStream_NewAssetSettings: Codable {
         self.staticRenditions = staticRenditions
         self.meta = meta
         self.copyOverlays = copyOverlays
+        self.directives = directives
+        self.generateShots = generateShots
     }
 
     enum CodingKeys: String, CodingKey {
         case inputs
         case playbackPolicies = "playback_policies"
         case advancedPlaybackPolicies = "advanced_playback_policies"
-        case perTitleEncode = "per_title_encode"
         case passthrough
         case mp4Support = "mp4_support"
         case normalizeAudio = "normalize_audio"
@@ -67,5 +69,7 @@ public struct WebhookLiveStream_NewAssetSettings: Codable {
         case staticRenditions = "static_renditions"
         case meta
         case copyOverlays = "copy_overlays"
+        case directives
+        case generateShots = "generate_shots"
     }
 }

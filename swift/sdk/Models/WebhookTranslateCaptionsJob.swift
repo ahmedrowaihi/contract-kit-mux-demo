@@ -4,6 +4,7 @@ public struct WebhookTranslateCaptionsJob: Codable {
     public let id: String
     public let passthrough: String?
     public let unitsConsumed: Int
+    public let directive: WebhookTranslateCaptionsJob_Directive?
     public let createdAt: Int
     public let updatedAt: Int
     public let workflow: WebhookTranslateCaptionsJob_Workflow
@@ -17,6 +18,7 @@ public struct WebhookTranslateCaptionsJob: Codable {
         id: String,
         passthrough: String? = nil,
         unitsConsumed: Int,
+        directive: WebhookTranslateCaptionsJob_Directive? = nil,
         createdAt: Int,
         updatedAt: Int,
         workflow: WebhookTranslateCaptionsJob_Workflow,
@@ -29,6 +31,7 @@ public struct WebhookTranslateCaptionsJob: Codable {
         self.id = id
         self.passthrough = passthrough
         self.unitsConsumed = unitsConsumed
+        self.directive = directive
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.workflow = workflow
@@ -43,6 +46,7 @@ public struct WebhookTranslateCaptionsJob: Codable {
         case id
         case passthrough
         case unitsConsumed = "units_consumed"
+        case directive
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case workflow

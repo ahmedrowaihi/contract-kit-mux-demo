@@ -15,7 +15,6 @@ public struct Asset: Codable {
     public let playbackIds: [PlaybackID]?
     public let tracks: [Track]?
     public let errors: Asset_Errors?
-    public let perTitleEncode: Bool?
     public let uploadId: String?
     public let isLive: Bool?
     public let passthrough: String?
@@ -32,6 +31,9 @@ public struct Asset: Codable {
     public let ingestType: Asset_IngestType?
     public let meta: AssetMetadata?
     public let progress: AssetProgress
+    public let directives: [AssetDirective]?
+    public let generateShots: Bool?
+    public let shots: AssetShots?
 
     public init(
         id: String,
@@ -48,7 +50,6 @@ public struct Asset: Codable {
         playbackIds: [PlaybackID]? = nil,
         tracks: [Track]? = nil,
         errors: Asset_Errors? = nil,
-        perTitleEncode: Bool? = nil,
         uploadId: String? = nil,
         isLive: Bool? = nil,
         passthrough: String? = nil,
@@ -64,7 +65,10 @@ public struct Asset: Codable {
         test: Bool? = nil,
         ingestType: Asset_IngestType? = nil,
         meta: AssetMetadata? = nil,
-        progress: AssetProgress
+        progress: AssetProgress,
+        directives: [AssetDirective]? = nil,
+        generateShots: Bool? = nil,
+        shots: AssetShots? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -80,7 +84,6 @@ public struct Asset: Codable {
         self.playbackIds = playbackIds
         self.tracks = tracks
         self.errors = errors
-        self.perTitleEncode = perTitleEncode
         self.uploadId = uploadId
         self.isLive = isLive
         self.passthrough = passthrough
@@ -97,6 +100,9 @@ public struct Asset: Codable {
         self.ingestType = ingestType
         self.meta = meta
         self.progress = progress
+        self.directives = directives
+        self.generateShots = generateShots
+        self.shots = shots
     }
 
     enum CodingKeys: String, CodingKey {
@@ -114,7 +120,6 @@ public struct Asset: Codable {
         case playbackIds = "playback_ids"
         case tracks
         case errors
-        case perTitleEncode = "per_title_encode"
         case uploadId = "upload_id"
         case isLive = "is_live"
         case passthrough
@@ -131,5 +136,8 @@ public struct Asset: Codable {
         case ingestType = "ingest_type"
         case meta
         case progress
+        case directives
+        case generateShots = "generate_shots"
+        case shots
     }
 }

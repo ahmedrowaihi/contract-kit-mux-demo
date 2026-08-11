@@ -58,6 +58,27 @@ type AssetProgress struct {
 	Progress float64 `json:"progress"`
 }
 
+type AssetShotsStatus string
+
+const (
+	AssetShotsStatusPending AssetShotsStatus = "pending"
+	AssetShotsStatusCompleted AssetShotsStatus = "completed"
+	AssetShotsStatusErrored AssetShotsStatus = "errored"
+	AssetShotsStatusSkipped AssetShotsStatus = "skipped"
+	AssetShotsStatusDeleted AssetShotsStatus = "deleted"
+)
+
+type AssetShotsErrors struct {
+	Type *string `json:"type,omitempty"`
+	Messages []string `json:"messages,omitempty"`
+}
+
+type AssetShots struct {
+	Status AssetShotsStatus `json:"status"`
+	ShotsManifestUrl *string `json:"shots_manifest_url,omitempty"`
+	Errors *AssetShotsErrors `json:"errors,omitempty"`
+}
+
 type AssetOptionsMp4Support string
 
 const (
@@ -105,7 +126,6 @@ type AssetOptions struct {
 	PlaybackPolicy []PlaybackPolicy `json:"playback_policy,omitempty"`
 	PlaybackPolicies []PlaybackPolicy `json:"playback_policies,omitempty"`
 	AdvancedPlaybackPolicies []CreatePlaybackIDRequest `json:"advanced_playback_policies,omitempty"`
-	PerTitleEncode *bool `json:"per_title_encode,omitempty"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	Mp4Support *AssetOptionsMp4Support `json:"mp4_support,omitempty"`
 	NormalizeAudio *bool `json:"normalize_audio,omitempty"`
@@ -117,6 +137,8 @@ type AssetOptions struct {
 	StaticRenditions []CreateStaticRenditionRequest `json:"static_renditions,omitempty"`
 	Meta *AssetMetadata `json:"meta,omitempty"`
 	CopyOverlays *bool `json:"copy_overlays,omitempty"`
+	Directives []AssetDirective `json:"directives,omitempty"`
+	GenerateShots *bool `json:"generate_shots,omitempty"`
 }
 
 type UpdateLiveStreamNewAssetSettingsMp4Support string
@@ -440,6 +462,16 @@ type GetAssetOrLiveStreamIdResponse struct {
 	Data GetAssetOrLiveStreamIdResponseData `json:"data"`
 }
 
+type GenerateAssetShotsRequest map[string]any
+
+type GenerateAssetShotsResponse struct {
+	Data AssetShots `json:"data"`
+}
+
+type GetAssetShotsResponse struct {
+	Data AssetShots `json:"data"`
+}
+
 type StaticRenditionName string
 
 const (
@@ -705,7 +737,6 @@ type Asset struct {
 	PlaybackIds []PlaybackID `json:"playback_ids,omitempty"`
 	Tracks []Track `json:"tracks,omitempty"`
 	Errors *AssetErrors `json:"errors,omitempty"`
-	PerTitleEncode *bool `json:"per_title_encode,omitempty"`
 	UploadId *string `json:"upload_id,omitempty"`
 	IsLive *bool `json:"is_live,omitempty"`
 	Passthrough *string `json:"passthrough,omitempty"`
@@ -722,6 +753,9 @@ type Asset struct {
 	IngestType *AssetIngestType `json:"ingest_type,omitempty"`
 	Meta *AssetMetadata `json:"meta,omitempty"`
 	Progress AssetProgress `json:"progress"`
+	Directives []AssetDirective `json:"directives,omitempty"`
+	GenerateShots *bool `json:"generate_shots,omitempty"`
+	Shots *AssetShots `json:"shots,omitempty"`
 }
 
 type InputSettingsOverlaySettingsVerticalAlign string
@@ -1001,7 +1035,6 @@ type Track struct {
 	MaxHeight *int64 `json:"max_height,omitempty"`
 	MaxFrameRate *float64 `json:"max_frame_rate,omitempty"`
 	MaxChannels *int64 `json:"max_channels,omitempty"`
-	MaxChannelLayout *string `json:"max_channel_layout,omitempty"`
 	TextType *TrackTextType `json:"text_type,omitempty"`
 	TextSource *TrackTextSource `json:"text_source,omitempty"`
 	LanguageCode *string `json:"language_code,omitempty"`
@@ -1109,9 +1142,9 @@ type UserAgentRestrictionRequest struct {
 
 type ListDeliveryUsageResponse struct {
 	Data []DeliveryReport `json:"data"`
-	TotalRowCount int64 `json:"total_row_count"`
 	Timeframe []int64 `json:"timeframe"`
 	Limit int64 `json:"limit"`
+	Page int32 `json:"page"`
 }
 
 type DeliveryReportAssetState string
@@ -1187,6 +1220,10 @@ type MaxContinuousDuration int32
 
 type LiveStreamMetadata struct {
 	Title *string `json:"title,omitempty"`
+}
+
+type AssetDirective struct {
+	Id string `json:"id"`
 }
 
 type ListVideoViewsResponse struct {
@@ -1324,7 +1361,7 @@ type OverallValues struct {
 	TotalWatchTime int64 `json:"total_watch_time"`
 	TotalViews int64 `json:"total_views"`
 	TotalPlayingTime int64 `json:"total_playing_time"`
-	GlobalValue float64 `json:"global_value"`
+	GlobalValue *float64 `json:"global_value,omitempty"`
 }
 
 type ListInsightsResponseMeta struct {
@@ -1882,6 +1919,53 @@ type ListAnnotationsResponse struct {
 	Timeframe []any `json:"timeframe,omitempty"`
 }
 
+type GetEngagementHeatmapResponse struct {
+	Data EngagementHeatmap `json:"data"`
+	TotalRowCount int64 `json:"total_row_count"`
+	Timeframe []int64 `json:"timeframe"`
+}
+
+type EngagementHeatmap struct {
+	Value []float64 `json:"value"`
+	TotalViews int64 `json:"total_views"`
+}
+
+type GetEngagementHotspotsResponse struct {
+	Data EngagementHotspots `json:"data"`
+	TotalRowCount int64 `json:"total_row_count"`
+	Timeframe []int64 `json:"timeframe"`
+}
+
+type EngagementHotspots struct {
+	Hotspots []Hotspot `json:"hotspots"`
+	TotalViews int64 `json:"total_views"`
+}
+
+type Hotspot struct {
+	StartMs int64 `json:"start_ms"`
+	EndMs int64 `json:"end_ms"`
+	Score float64 `json:"score"`
+}
+
+type UsageExport struct {
+	Date string `json:"date"`
+	FileSize int `json:"file_size"`
+	DownloadUrl string `json:"download_url"`
+	DownloadUrlExpiresAt int `json:"download_url_expires_at"`
+}
+
+type UsageExportsMeta struct {
+	Page int `json:"page"`
+	Pages int `json:"pages"`
+	Limit int `json:"limit"`
+	Total int `json:"total"`
+}
+
+type ListUsageExportsResponse struct {
+	Data []UsageExport `json:"data"`
+	Meta UsageExportsMeta `json:"meta"`
+}
+
 type WhoAmIResponseData struct {
 	Permissions []string `json:"permissions"`
 	OrganizationName string `json:"organization_name"`
@@ -1896,6 +1980,41 @@ type WhoAmIResponse struct {
 	Data WhoAmIResponseData `json:"data"`
 }
 
+type ActionOnFlaggedAction string
+
+const (
+	ActionOnFlaggedActionDeletePlaybackIds ActionOnFlaggedAction = "delete_playback_ids"
+)
+
+type ActionOnFlagged struct {
+	Action ActionOnFlaggedAction `json:"action"`
+}
+
+type AskQuestionsBindingWorkflow string
+
+const (
+	AskQuestionsBindingWorkflowAskQuestions AskQuestionsBindingWorkflow = "ask-questions"
+)
+
+type AskQuestionsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow AskQuestionsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params AskQuestionsBindingParameters `json:"params"`
+}
+
+type AskQuestionsBindingParametersQuestions struct {
+	Question string `json:"question"`
+	AnswerOptions []string `json:"answer_options,omitempty"`
+	FreeFormReply *bool `json:"free_form_reply,omitempty"`
+}
+
+type AskQuestionsBindingParameters struct {
+	Questions []AskQuestionsBindingParametersQuestions `json:"questions"`
+	LanguageCode *string `json:"language_code,omitempty"`
+	MaxFreeFormAnswerLength *int `json:"max_free_form_answer_length,omitempty"`
+}
+
 type AskQuestionsJobWorkflow string
 
 const (
@@ -1906,6 +2025,7 @@ type AskQuestionsJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow AskQuestionsJobWorkflow `json:"workflow"`
@@ -1931,12 +2051,14 @@ type AskQuestionsJobOutputs struct {
 type AskQuestionsJobParametersQuestions struct {
 	Question string `json:"question"`
 	AnswerOptions []string `json:"answer_options,omitempty"`
+	FreeFormReply *bool `json:"free_form_reply,omitempty"`
 }
 
 type AskQuestionsJobParameters struct {
 	AssetId string `json:"asset_id"`
 	Questions []AskQuestionsJobParametersQuestions `json:"questions"`
 	LanguageCode *string `json:"language_code,omitempty"`
+	MaxFreeFormAnswerLength *int `json:"max_free_form_answer_length,omitempty"`
 }
 
 type AskQuestionsJobResponse struct {
@@ -1947,9 +2069,44 @@ type CancelJobResponse struct {
 	Data JobSummary `json:"data"`
 }
 
+type ChapterGranularity string
+
+const (
+	ChapterGranularityCoarse ChapterGranularity = "coarse"
+	ChapterGranularityBalanced ChapterGranularity = "balanced"
+	ChapterGranularityFine ChapterGranularity = "fine"
+)
+
+type ChapterStyle string
+
+const (
+	ChapterStyleDescriptive ChapterStyle = "descriptive"
+	ChapterStylePunchy ChapterStyle = "punchy"
+	ChapterStyleEducational ChapterStyle = "educational"
+	ChapterStyleSeo ChapterStyle = "seo"
+	ChapterStylePlatformNeutral ChapterStyle = "platform_neutral"
+)
+
 type CreateAskQuestionsJobRequest struct {
 	Passthrough *string `json:"passthrough,omitempty"`
 	Parameters AskQuestionsJobParameters `json:"parameters"`
+}
+
+type CreateDirectiveRequest struct {
+	Name string `json:"name"`
+	Subject DirectiveSubject `json:"subject"`
+	Resources []any `json:"resources,omitempty"`
+	Workflows []WorkflowBinding `json:"workflows"`
+}
+
+type CreateEditCaptionsJobRequest struct {
+	Passthrough *string `json:"passthrough,omitempty"`
+	Parameters EditCaptionsJobParameters `json:"parameters"`
+}
+
+type CreateFindBestThumbnailsJobRequest struct {
+	Passthrough *string `json:"passthrough,omitempty"`
+	Parameters FindBestThumbnailsJobParameters `json:"parameters"`
 }
 
 type CreateFindKeyMomentsJobRequest struct {
@@ -1957,9 +2114,24 @@ type CreateFindKeyMomentsJobRequest struct {
 	Parameters FindKeyMomentsJobParameters `json:"parameters"`
 }
 
+type CreateFindScenesJobRequest struct {
+	Passthrough *string `json:"passthrough,omitempty"`
+	Parameters FindScenesJobParameters `json:"parameters"`
+}
+
 type CreateGenerateChaptersJobRequest struct {
 	Passthrough *string `json:"passthrough,omitempty"`
 	Parameters GenerateChaptersJobParameters `json:"parameters"`
+}
+
+type CreateGenerateEngagementInsightsJobRequest struct {
+	Passthrough *string `json:"passthrough,omitempty"`
+	Parameters GenerateEngagementInsightsJobParameters `json:"parameters"`
+}
+
+type CreateGeneratePremiumCaptionsJobRequest struct {
+	Passthrough *string `json:"passthrough,omitempty"`
+	Parameters GeneratePremiumCaptionsJobParameters `json:"parameters"`
 }
 
 type CreateModerateJobRequest struct {
@@ -1972,9 +2144,206 @@ type CreateSummarizeJobRequest struct {
 	Parameters SummarizeJobParameters `json:"parameters"`
 }
 
+type CreateTranslateAudioJobRequest struct {
+	Passthrough *string `json:"passthrough,omitempty"`
+	Parameters TranslateAudioJobParameters `json:"parameters"`
+}
+
 type CreateTranslateCaptionsJobRequest struct {
 	Passthrough *string `json:"passthrough,omitempty"`
 	Parameters TranslateCaptionsJobParameters `json:"parameters"`
+}
+
+type Directive struct {
+	Id string `json:"id"`
+	Name string `json:"name"`
+	Subject DirectiveSubject `json:"subject"`
+	Resources []any `json:"resources"`
+	Workflows []WorkflowBinding `json:"workflows"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+}
+
+type DirectiveListResponse struct {
+	Data []Directive `json:"data"`
+	TotalRowCount int `json:"total_row_count"`
+}
+
+type DirectiveResponse struct {
+	Data Directive `json:"data"`
+}
+
+type DirectiveRunStatus string
+
+const (
+	DirectiveRunStatusPending DirectiveRunStatus = "pending"
+)
+
+type DirectiveRun struct {
+	RunId string `json:"run_id"`
+	SubjectId string `json:"subject_id"`
+	Status DirectiveRunStatus `json:"status"`
+}
+
+type DirectiveRunDetailStatus string
+
+const (
+	DirectiveRunDetailStatusPending DirectiveRunDetailStatus = "pending"
+	DirectiveRunDetailStatusDispatching DirectiveRunDetailStatus = "dispatching"
+	DirectiveRunDetailStatusRunning DirectiveRunDetailStatus = "running"
+	DirectiveRunDetailStatusWaiting DirectiveRunDetailStatus = "waiting"
+	DirectiveRunDetailStatusCompleted DirectiveRunDetailStatus = "completed"
+	DirectiveRunDetailStatusPartial DirectiveRunDetailStatus = "partial"
+	DirectiveRunDetailStatusErrored DirectiveRunDetailStatus = "errored"
+)
+
+type DirectiveRunDetail struct {
+	RunId string `json:"run_id"`
+	SubjectId string `json:"subject_id"`
+	Status DirectiveRunDetailStatus `json:"status"`
+	NodeStates []NodeState `json:"node_states"`
+	StartedAt int `json:"started_at"`
+	CompletedAt *int `json:"completed_at"`
+}
+
+type DirectiveRunDetailResponse struct {
+	Data DirectiveRunDetail `json:"data"`
+}
+
+type DirectiveRunListResponse struct {
+	Data []DirectiveRunDetail `json:"data"`
+	TotalRowCount int `json:"total_row_count"`
+}
+
+type DirectiveRunResponse struct {
+	Data DirectiveRun `json:"data"`
+}
+
+type DirectiveSubjectType string
+
+const (
+	DirectiveSubjectTypeVideoAsset DirectiveSubjectType = "video.asset"
+	DirectiveSubjectTypeVideoLiveStream DirectiveSubjectType = "video.live_stream"
+)
+
+type DirectiveSubject struct {
+	Type DirectiveSubjectType `json:"type"`
+}
+
+type EditCaptionsBindingWorkflow string
+
+const (
+	EditCaptionsBindingWorkflowEditCaptions EditCaptionsBindingWorkflow = "edit-captions"
+)
+
+type EditCaptionsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow EditCaptionsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *EditCaptionsBindingParameters `json:"params,omitempty"`
+}
+
+type EditCaptionsBindingParametersAutoCensorProfanityDetectionMethod string
+
+const (
+	EditCaptionsBindingParametersAutoCensorProfanityDetectionMethodLlm EditCaptionsBindingParametersAutoCensorProfanityDetectionMethod = "llm"
+)
+
+type EditCaptionsBindingParametersAutoCensorProfanityMode string
+
+const (
+	EditCaptionsBindingParametersAutoCensorProfanityModeBlank EditCaptionsBindingParametersAutoCensorProfanityMode = "blank"
+	EditCaptionsBindingParametersAutoCensorProfanityModeRemove EditCaptionsBindingParametersAutoCensorProfanityMode = "remove"
+	EditCaptionsBindingParametersAutoCensorProfanityModeMask EditCaptionsBindingParametersAutoCensorProfanityMode = "mask"
+)
+
+type EditCaptionsBindingParametersAutoCensorProfanity struct {
+	DetectionMethod *EditCaptionsBindingParametersAutoCensorProfanityDetectionMethod `json:"detection_method,omitempty"`
+	Mode *EditCaptionsBindingParametersAutoCensorProfanityMode `json:"mode,omitempty"`
+	AlwaysCensor []string `json:"always_censor,omitempty"`
+	NeverCensor []string `json:"never_censor,omitempty"`
+}
+
+type EditCaptionsBindingParametersReplacements struct {
+	Find string `json:"find"`
+	Replace string `json:"replace"`
+	CaseSensitive *bool `json:"case_sensitive,omitempty"`
+}
+
+type EditCaptionsBindingParameters struct {
+	AutoCensorProfanity *EditCaptionsBindingParametersAutoCensorProfanity `json:"auto_censor_profanity,omitempty"`
+	Replacements []EditCaptionsBindingParametersReplacements `json:"replacements,omitempty"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+	DeleteOriginalTrack *bool `json:"delete_original_track,omitempty"`
+	TrackNameSuffix *string `json:"track_name_suffix,omitempty"`
+}
+
+type EditCaptionsJobWorkflow string
+
+const (
+	EditCaptionsJobWorkflowEditCaptions EditCaptionsJobWorkflow = "edit-captions"
+)
+
+type EditCaptionsJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow EditCaptionsJobWorkflow `json:"workflow"`
+	Parameters EditCaptionsJobParameters `json:"parameters"`
+	Status JobStatus `json:"status"`
+	Outputs *EditCaptionsJobOutputs `json:"outputs,omitempty"`
+	Errors []JobError `json:"errors,omitempty"`
+	Resources *Resources `json:"resources,omitempty"`
+}
+
+type EditCaptionsJobOutputs struct {
+	TotalReplacementCount int `json:"total_replacement_count"`
+	UploadedTrackId *string `json:"uploaded_track_id,omitempty"`
+	TemporaryVttUrl *string `json:"temporary_vtt_url,omitempty"`
+}
+
+type EditCaptionsJobParametersAutoCensorProfanityDetectionMethod string
+
+const (
+	EditCaptionsJobParametersAutoCensorProfanityDetectionMethodLlm EditCaptionsJobParametersAutoCensorProfanityDetectionMethod = "llm"
+)
+
+type EditCaptionsJobParametersAutoCensorProfanityMode string
+
+const (
+	EditCaptionsJobParametersAutoCensorProfanityModeBlank EditCaptionsJobParametersAutoCensorProfanityMode = "blank"
+	EditCaptionsJobParametersAutoCensorProfanityModeRemove EditCaptionsJobParametersAutoCensorProfanityMode = "remove"
+	EditCaptionsJobParametersAutoCensorProfanityModeMask EditCaptionsJobParametersAutoCensorProfanityMode = "mask"
+)
+
+type EditCaptionsJobParametersAutoCensorProfanity struct {
+	DetectionMethod *EditCaptionsJobParametersAutoCensorProfanityDetectionMethod `json:"detection_method,omitempty"`
+	Mode *EditCaptionsJobParametersAutoCensorProfanityMode `json:"mode,omitempty"`
+	AlwaysCensor []string `json:"always_censor,omitempty"`
+	NeverCensor []string `json:"never_censor,omitempty"`
+}
+
+type EditCaptionsJobParametersReplacements struct {
+	Find string `json:"find"`
+	Replace string `json:"replace"`
+	CaseSensitive *bool `json:"case_sensitive,omitempty"`
+}
+
+type EditCaptionsJobParameters struct {
+	AssetId string `json:"asset_id"`
+	TrackId string `json:"track_id"`
+	AutoCensorProfanity *EditCaptionsJobParametersAutoCensorProfanity `json:"auto_censor_profanity,omitempty"`
+	Replacements []EditCaptionsJobParametersReplacements `json:"replacements,omitempty"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+	DeleteOriginalTrack *bool `json:"delete_original_track,omitempty"`
+	TrackNameSuffix *string `json:"track_name_suffix,omitempty"`
+}
+
+type EditCaptionsJobResponse struct {
+	Data EditCaptionsJob `json:"data"`
 }
 
 type ErrorResponseError struct {
@@ -1984,6 +2353,128 @@ type ErrorResponseError struct {
 
 type ErrorResponse struct {
 	Error ErrorResponseError `json:"error"`
+}
+
+type FindBestThumbnailsBindingWorkflow string
+
+const (
+	FindBestThumbnailsBindingWorkflowFindBestThumbnails FindBestThumbnailsBindingWorkflow = "find-best-thumbnails"
+)
+
+type FindBestThumbnailsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow FindBestThumbnailsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *FindBestThumbnailsBindingParameters `json:"params,omitempty"`
+}
+
+type FindBestThumbnailsBindingParameters struct {
+	MaxThumbnails *int `json:"max_thumbnails,omitempty"`
+	OutputSteering *FindBestThumbnailsOutputSteering `json:"output_steering,omitempty"`
+}
+
+type FindBestThumbnailsJobWorkflow string
+
+const (
+	FindBestThumbnailsJobWorkflowFindBestThumbnails FindBestThumbnailsJobWorkflow = "find-best-thumbnails"
+)
+
+type FindBestThumbnailsJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow FindBestThumbnailsJobWorkflow `json:"workflow"`
+	Parameters FindBestThumbnailsJobParameters `json:"parameters"`
+	Status JobStatus `json:"status"`
+	Outputs *FindBestThumbnailsJobOutputs `json:"outputs,omitempty"`
+	Errors []JobError `json:"errors,omitempty"`
+	Resources *Resources `json:"resources,omitempty"`
+}
+
+type FindBestThumbnailsJobOutputsBestThumbnailsSubscores struct {
+	Focus float64 `json:"focus"`
+	FaceOrAction float64 `json:"face_or_action"`
+	Composition float64 `json:"composition"`
+	ContrastColor float64 `json:"contrast_color"`
+	BrandFit float64 `json:"brand_fit"`
+}
+
+type FindBestThumbnailsJobOutputsBestThumbnails struct {
+	TimestampMs int `json:"timestamp_ms"`
+	Subscores FindBestThumbnailsJobOutputsBestThumbnailsSubscores `json:"subscores"`
+	Overall float64 `json:"overall"`
+	Description string `json:"description"`
+	AltText *string `json:"alt_text,omitempty"`
+}
+
+type FindBestThumbnailsJobOutputs struct {
+	BestThumbnails []FindBestThumbnailsJobOutputsBestThumbnails `json:"best_thumbnails"`
+}
+
+type FindBestThumbnailsJobParameters struct {
+	AssetId string `json:"asset_id"`
+	MaxThumbnails *int `json:"max_thumbnails,omitempty"`
+	OutputSteering *FindBestThumbnailsOutputSteering `json:"output_steering,omitempty"`
+}
+
+type FindBestThumbnailsJobResponse struct {
+	Data FindBestThumbnailsJob `json:"data"`
+}
+
+type FindBestThumbnailsOutputSteering struct {
+	Scope *any `json:"scope,omitempty"`
+	SelectionStrategy *FindBestThumbnailsSelectionStrategy `json:"selection_strategy,omitempty"`
+	LookingFor *string `json:"looking_for,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	CampaignStyle *string `json:"campaign_style,omitempty"`
+	ScoringPriorities []FindBestThumbnailsScoringPriority `json:"scoring_priorities,omitempty"`
+}
+
+type FindBestThumbnailsScoringPriority string
+
+const (
+	FindBestThumbnailsScoringPriorityFocus FindBestThumbnailsScoringPriority = "focus"
+	FindBestThumbnailsScoringPriorityFaceOrAction FindBestThumbnailsScoringPriority = "face_or_action"
+	FindBestThumbnailsScoringPriorityComposition FindBestThumbnailsScoringPriority = "composition"
+	FindBestThumbnailsScoringPriorityContrastColor FindBestThumbnailsScoringPriority = "contrast_color"
+	FindBestThumbnailsScoringPriorityBrandFit FindBestThumbnailsScoringPriority = "brand_fit"
+)
+
+type FindBestThumbnailsSelectionStrategy string
+
+const (
+	FindBestThumbnailsSelectionStrategyFaceOrAction FindBestThumbnailsSelectionStrategy = "face_or_action"
+	FindBestThumbnailsSelectionStrategyCleanComposition FindBestThumbnailsSelectionStrategy = "clean_composition"
+	FindBestThumbnailsSelectionStrategyHighContrast FindBestThumbnailsSelectionStrategy = "high_contrast"
+	FindBestThumbnailsSelectionStrategyBrandSafe FindBestThumbnailsSelectionStrategy = "brand_safe"
+	FindBestThumbnailsSelectionStrategyCampaignThumbnail FindBestThumbnailsSelectionStrategy = "campaign_thumbnail"
+)
+
+type FindKeyMomentsBindingWorkflow string
+
+const (
+	FindKeyMomentsBindingWorkflowFindKeyMoments FindKeyMomentsBindingWorkflow = "find-key-moments"
+)
+
+type FindKeyMomentsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow FindKeyMomentsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *FindKeyMomentsBindingParameters `json:"params,omitempty"`
+}
+
+type FindKeyMomentsBindingParametersTargetDurationMs struct {
+	Min int `json:"min"`
+	Max int `json:"max"`
+}
+
+type FindKeyMomentsBindingParameters struct {
+	MaxMoments *int `json:"max_moments,omitempty"`
+	TargetDurationMs *FindKeyMomentsBindingParametersTargetDurationMs `json:"target_duration_ms,omitempty"`
+	OutputSteering *FindKeyMomentsOutputSteering `json:"output_steering,omitempty"`
 }
 
 type FindKeyMomentsJobWorkflow string
@@ -1996,6 +2487,7 @@ type FindKeyMomentsJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow FindKeyMomentsJobWorkflow `json:"workflow"`
@@ -2024,6 +2516,7 @@ type FindKeyMomentsJobOutputsMoments struct {
 	Cues []FindKeyMomentsJobOutputsMomentsCues `json:"cues"`
 	OverallScore float64 `json:"overall_score"`
 	Title string `json:"title"`
+	QuotableSegment *KeyMomentQuotableSegment `json:"quotable_segment,omitempty"`
 	AudibleNarrative string `json:"audible_narrative"`
 	NotableAudibleConcepts []string `json:"notable_audible_concepts"`
 	VisualNarrative *string `json:"visual_narrative,omitempty"`
@@ -2043,10 +2536,174 @@ type FindKeyMomentsJobParameters struct {
 	AssetId string `json:"asset_id"`
 	MaxMoments *int `json:"max_moments,omitempty"`
 	TargetDurationMs *FindKeyMomentsJobParametersTargetDurationMs `json:"target_duration_ms,omitempty"`
+	OutputSteering *FindKeyMomentsOutputSteering `json:"output_steering,omitempty"`
 }
 
 type FindKeyMomentsJobResponse struct {
 	Data FindKeyMomentsJob `json:"data"`
+}
+
+type FindKeyMomentsOutputSteering struct {
+	Scope *any `json:"scope,omitempty"`
+	SelectionStrategy *KeyMomentsSelectionStrategy `json:"selection_strategy,omitempty"`
+	TitleStyle *KeyMomentsTitleStyle `json:"title_style,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms *OutputSteeringBrandTerms `json:"brand_terms,omitempty"`
+	TopicTaxonomy *any `json:"topic_taxonomy,omitempty"`
+	RubricPriorities []KeyMomentsRubricPriority `json:"rubric_priorities,omitempty"`
+}
+
+type FindScenesBindingWorkflow string
+
+const (
+	FindScenesBindingWorkflowFindScenes FindScenesBindingWorkflow = "find-scenes"
+)
+
+type FindScenesBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow FindScenesBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *FindScenesBindingParameters `json:"params,omitempty"`
+}
+
+type FindScenesBindingParameters struct {
+	LanguageCode *string `json:"language_code,omitempty"`
+	MinScenes *int `json:"min_scenes,omitempty"`
+	MinSceneDurationMs *int `json:"min_scene_duration_ms,omitempty"`
+	OutputSteering *FindScenesOutputSteering `json:"output_steering,omitempty"`
+}
+
+type FindScenesJobWorkflow string
+
+const (
+	FindScenesJobWorkflowFindScenes FindScenesJobWorkflow = "find-scenes"
+)
+
+type FindScenesJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow FindScenesJobWorkflow `json:"workflow"`
+	Parameters FindScenesJobParameters `json:"parameters"`
+	Status JobStatus `json:"status"`
+	Outputs *FindScenesJobOutputs `json:"outputs,omitempty"`
+	Errors []JobError `json:"errors,omitempty"`
+	Resources *Resources `json:"resources,omitempty"`
+}
+
+type FindScenesJobOutputsScenesCues struct {
+	StartMs float64 `json:"start_ms"`
+	EndMs float64 `json:"end_ms"`
+	Text string `json:"text"`
+}
+
+type FindScenesJobOutputsScenesNotableVisualConcepts struct {
+	Concept string `json:"concept"`
+	Score float64 `json:"score"`
+	Rationale string `json:"rationale"`
+}
+
+type FindScenesJobOutputsScenesShots struct {
+	StartMs float64 `json:"start_ms"`
+	EndMs float64 `json:"end_ms"`
+	VisualDescription string `json:"visual_description"`
+}
+
+type FindScenesJobOutputsScenes struct {
+	StartMs float64 `json:"start_ms"`
+	EndMs float64 `json:"end_ms"`
+	Title string `json:"title"`
+	Cues []FindScenesJobOutputsScenesCues `json:"cues"`
+	AudibleNarrative *string `json:"audible_narrative,omitempty"`
+	BlendedNarrative *string `json:"blended_narrative,omitempty"`
+	NotableAudibleConcepts []string `json:"notable_audible_concepts,omitempty"`
+	VisualNarrative *string `json:"visual_narrative,omitempty"`
+	NotableVisualConcepts []FindScenesJobOutputsScenesNotableVisualConcepts `json:"notable_visual_concepts,omitempty"`
+	Shots []FindScenesJobOutputsScenesShots `json:"shots,omitempty"`
+	ShotCount int `json:"shot_count"`
+}
+
+type FindScenesJobOutputs struct {
+	Scenes []FindScenesJobOutputsScenes `json:"scenes"`
+}
+
+type FindScenesJobParameters struct {
+	AssetId string `json:"asset_id"`
+	LanguageCode *string `json:"language_code,omitempty"`
+	MinScenes *int `json:"min_scenes,omitempty"`
+	MinSceneDurationMs *int `json:"min_scene_duration_ms,omitempty"`
+	OutputSteering *FindScenesOutputSteering `json:"output_steering,omitempty"`
+}
+
+type FindScenesJobResponse struct {
+	Data FindScenesJob `json:"data"`
+}
+
+type FindScenesNarrationDetail string
+
+const (
+	FindScenesNarrationDetailConcise FindScenesNarrationDetail = "concise"
+	FindScenesNarrationDetailBalanced FindScenesNarrationDetail = "balanced"
+	FindScenesNarrationDetailDetailed FindScenesNarrationDetail = "detailed"
+)
+
+type FindScenesOutputSteering struct {
+	Scope *OutputSteeringScope `json:"scope,omitempty"`
+	SegmentationStrategy *FindScenesSegmentationStrategy `json:"segmentation_strategy,omitempty"`
+	TitleStyle *FindScenesTitleStyle `json:"title_style,omitempty"`
+	NarrationDetail *FindScenesNarrationDetail `json:"narration_detail,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms *any `json:"brand_terms,omitempty"`
+	TopicTaxonomy *OutputSteeringTaxonomy `json:"topic_taxonomy,omitempty"`
+}
+
+type FindScenesSegmentationStrategy string
+
+const (
+	FindScenesSegmentationStrategyEditorialBeats FindScenesSegmentationStrategy = "editorial_beats"
+	FindScenesSegmentationStrategyTopicChanges FindScenesSegmentationStrategy = "topic_changes"
+	FindScenesSegmentationStrategyVisualTransitions FindScenesSegmentationStrategy = "visual_transitions"
+	FindScenesSegmentationStrategyActionProgression FindScenesSegmentationStrategy = "action_progression"
+	FindScenesSegmentationStrategyInstructionalSteps FindScenesSegmentationStrategy = "instructional_steps"
+)
+
+type FindScenesTitleStyle string
+
+const (
+	FindScenesTitleStyleDescriptive FindScenesTitleStyle = "descriptive"
+	FindScenesTitleStyleEditorial FindScenesTitleStyle = "editorial"
+	FindScenesTitleStyleSearchOptimized FindScenesTitleStyle = "search_optimized"
+	FindScenesTitleStyleAccessibility FindScenesTitleStyle = "accessibility"
+)
+
+type GenerateChaptersBindingWorkflow string
+
+const (
+	GenerateChaptersBindingWorkflowGenerateChapters GenerateChaptersBindingWorkflow = "generate-chapters"
+)
+
+type GenerateChaptersBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow GenerateChaptersBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *GenerateChaptersBindingParameters `json:"params,omitempty"`
+}
+
+type GenerateChaptersBindingParametersPromptOverrides struct {
+	Task *string `json:"task,omitempty"`
+	OutputFormat *string `json:"output_format,omitempty"`
+	ChapterGuidelines *string `json:"chapter_guidelines,omitempty"`
+	TitleGuidelines *string `json:"title_guidelines,omitempty"`
+}
+
+type GenerateChaptersBindingParameters struct {
+	LanguageCode *string `json:"language_code,omitempty"`
+	OutputLanguageCode *string `json:"output_language_code,omitempty"`
+	OutputSteering *GenerateChaptersOutputSteering `json:"output_steering,omitempty"`
+	PromptOverrides *GenerateChaptersBindingParametersPromptOverrides `json:"prompt_overrides,omitempty"`
 }
 
 type GenerateChaptersJobWorkflow string
@@ -2059,6 +2716,7 @@ type GenerateChaptersJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow GenerateChaptersJobWorkflow `json:"workflow"`
@@ -2089,11 +2747,154 @@ type GenerateChaptersJobParameters struct {
 	AssetId string `json:"asset_id"`
 	LanguageCode *string `json:"language_code,omitempty"`
 	OutputLanguageCode *string `json:"output_language_code,omitempty"`
+	OutputSteering *GenerateChaptersOutputSteering `json:"output_steering,omitempty"`
 	PromptOverrides *GenerateChaptersJobParametersPromptOverrides `json:"prompt_overrides,omitempty"`
 }
 
 type GenerateChaptersJobResponse struct {
 	Data GenerateChaptersJob `json:"data"`
+}
+
+type GenerateChaptersOutputSteering struct {
+	ChapterStyle *ChapterStyle `json:"chapter_style,omitempty"`
+	ChapterGranularity *ChapterGranularity `json:"chapter_granularity,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms *OutputSteeringBrandTerms `json:"brand_terms,omitempty"`
+}
+
+type GenerateEngagementInsightsBindingWorkflow string
+
+const (
+	GenerateEngagementInsightsBindingWorkflowGenerateEngagementInsights GenerateEngagementInsightsBindingWorkflow = "generate-engagement-insights"
+)
+
+type GenerateEngagementInsightsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow GenerateEngagementInsightsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *GenerateEngagementInsightsBindingParameters `json:"params,omitempty"`
+}
+
+type GenerateEngagementInsightsBindingParameters map[string]any
+
+type GenerateEngagementInsightsJobWorkflow string
+
+const (
+	GenerateEngagementInsightsJobWorkflowGenerateEngagementInsights GenerateEngagementInsightsJobWorkflow = "generate-engagement-insights"
+)
+
+type GenerateEngagementInsightsJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow GenerateEngagementInsightsJobWorkflow `json:"workflow"`
+	Parameters GenerateEngagementInsightsJobParameters `json:"parameters"`
+	Status JobStatus `json:"status"`
+	Outputs *GenerateEngagementInsightsJobOutputs `json:"outputs,omitempty"`
+	Errors []JobError `json:"errors,omitempty"`
+	Resources *Resources `json:"resources,omitempty"`
+}
+
+type GenerateEngagementInsightsJobOutputsMomentInsights struct {
+	StartMs float64 `json:"start_ms"`
+	EndMs float64 `json:"end_ms"`
+	EngagementScore float64 `json:"engagement_score"`
+	Insight string `json:"insight"`
+}
+
+type GenerateEngagementInsightsJobOutputsOverallInsight struct {
+	Summary string `json:"summary"`
+	Trends []string `json:"trends"`
+}
+
+type GenerateEngagementInsightsJobOutputs struct {
+	MomentInsights []GenerateEngagementInsightsJobOutputsMomentInsights `json:"moment_insights"`
+	OverallInsight GenerateEngagementInsightsJobOutputsOverallInsight `json:"overall_insight"`
+}
+
+type GenerateEngagementInsightsJobParameters struct {
+	AssetId string `json:"asset_id"`
+}
+
+type GenerateEngagementInsightsJobResponse struct {
+	Data GenerateEngagementInsightsJob `json:"data"`
+}
+
+type GeneratePremiumCaptionsBindingWorkflow string
+
+const (
+	GeneratePremiumCaptionsBindingWorkflowGeneratePremiumCaptions GeneratePremiumCaptionsBindingWorkflow = "generate-premium-captions"
+)
+
+type GeneratePremiumCaptionsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow GeneratePremiumCaptionsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *GeneratePremiumCaptionsBindingParameters `json:"params,omitempty"`
+}
+
+type GeneratePremiumCaptionsBindingParameters struct {
+	LanguageCode *string `json:"language_code,omitempty"`
+	ReplaceExisting *bool `json:"replace_existing,omitempty"`
+	TrackName *string `json:"track_name,omitempty"`
+	IncludeSpeakers *bool `json:"include_speakers,omitempty"`
+	IncludeWords *bool `json:"include_words,omitempty"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+	Phrases *GeneratePremiumCaptionsPhrases `json:"phrases,omitempty"`
+}
+
+type GeneratePremiumCaptionsJobWorkflow string
+
+const (
+	GeneratePremiumCaptionsJobWorkflowGeneratePremiumCaptions GeneratePremiumCaptionsJobWorkflow = "generate-premium-captions"
+)
+
+type GeneratePremiumCaptionsJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow GeneratePremiumCaptionsJobWorkflow `json:"workflow"`
+	Parameters GeneratePremiumCaptionsJobParameters `json:"parameters"`
+	Status JobStatus `json:"status"`
+	Outputs *GeneratePremiumCaptionsJobOutputs `json:"outputs,omitempty"`
+	Errors []JobError `json:"errors,omitempty"`
+	Resources *Resources `json:"resources,omitempty"`
+}
+
+type GeneratePremiumCaptionsJobOutputs struct {
+	TrackId *string `json:"track_id,omitempty"`
+	LanguageCode string `json:"language_code"`
+	TemporarySrtUrl *string `json:"temporary_srt_url,omitempty"`
+	TemporaryWordsUrl *string `json:"temporary_words_url,omitempty"`
+	ReplacedTrackId *string `json:"replaced_track_id,omitempty"`
+}
+
+type GeneratePremiumCaptionsJobParameters struct {
+	AssetId string `json:"asset_id"`
+	LanguageCode *string `json:"language_code,omitempty"`
+	ReplaceExisting *bool `json:"replace_existing,omitempty"`
+	TrackName *string `json:"track_name,omitempty"`
+	IncludeSpeakers *bool `json:"include_speakers,omitempty"`
+	IncludeWords *bool `json:"include_words,omitempty"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+	Phrases *GeneratePremiumCaptionsPhrases `json:"phrases,omitempty"`
+}
+
+type GeneratePremiumCaptionsJobResponse struct {
+	Data GeneratePremiumCaptionsJob `json:"data"`
+}
+
+type GeneratePremiumCaptionsPhrases []string
+
+type JobDirectiveContext struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
 }
 
 type JobError struct {
@@ -2118,9 +2919,15 @@ const (
 	JobSummaryWorkflowSummarize JobSummaryWorkflow = "summarize"
 	JobSummaryWorkflowModerate JobSummaryWorkflow = "moderate"
 	JobSummaryWorkflowGenerateChapters JobSummaryWorkflow = "generate-chapters"
+	JobSummaryWorkflowFindScenes JobSummaryWorkflow = "find-scenes"
+	JobSummaryWorkflowEditCaptions JobSummaryWorkflow = "edit-captions"
 	JobSummaryWorkflowTranslateCaptions JobSummaryWorkflow = "translate-captions"
+	JobSummaryWorkflowTranslateAudio JobSummaryWorkflow = "translate-audio"
 	JobSummaryWorkflowAskQuestions JobSummaryWorkflow = "ask-questions"
 	JobSummaryWorkflowFindKeyMoments JobSummaryWorkflow = "find-key-moments"
+	JobSummaryWorkflowGenerateEngagementInsights JobSummaryWorkflow = "generate-engagement-insights"
+	JobSummaryWorkflowGeneratePremiumCaptions JobSummaryWorkflow = "generate-premium-captions"
+	JobSummaryWorkflowFindBestThumbnails JobSummaryWorkflow = "find-best-thumbnails"
 )
 
 type JobSummaryLinksSelf struct {
@@ -2140,9 +2947,68 @@ type JobSummary struct {
 	Links JobSummaryLinks `json:"_links"`
 }
 
+type KeyMomentQuotableSegment struct {
+	StartMs float64 `json:"start_ms"`
+	Text string `json:"text"`
+}
+
+type KeyMomentsRubricPriority string
+
+const (
+	KeyMomentsRubricPriorityClarityInIsolation KeyMomentsRubricPriority = "clarity_in_isolation"
+	KeyMomentsRubricPriorityEmotionalIntensity KeyMomentsRubricPriority = "emotional_intensity"
+	KeyMomentsRubricPriorityNovelty KeyMomentsRubricPriority = "novelty"
+	KeyMomentsRubricPrioritySoundbiteQuality KeyMomentsRubricPriority = "soundbite_quality"
+)
+
+type KeyMomentsSelectionStrategy string
+
+const (
+	KeyMomentsSelectionStrategyStandaloneHooks KeyMomentsSelectionStrategy = "standalone_hooks"
+	KeyMomentsSelectionStrategyEducationalTakeaways KeyMomentsSelectionStrategy = "educational_takeaways"
+	KeyMomentsSelectionStrategyStoryBeats KeyMomentsSelectionStrategy = "story_beats"
+	KeyMomentsSelectionStrategyProductMoments KeyMomentsSelectionStrategy = "product_moments"
+	KeyMomentsSelectionStrategySpeakerHighlights KeyMomentsSelectionStrategy = "speaker_highlights"
+)
+
+type KeyMomentsTitleStyle string
+
+const (
+	KeyMomentsTitleStyleDescriptive KeyMomentsTitleStyle = "descriptive"
+	KeyMomentsTitleStylePunchy KeyMomentsTitleStyle = "punchy"
+	KeyMomentsTitleStyleEducational KeyMomentsTitleStyle = "educational"
+	KeyMomentsTitleStyleSocial KeyMomentsTitleStyle = "social"
+)
+
 type ListJobsResponse struct {
 	Data []JobSummary `json:"data"`
 	TotalRowCount int `json:"total_row_count"`
+}
+
+type ModerateBindingWorkflow string
+
+const (
+	ModerateBindingWorkflowModerate ModerateBindingWorkflow = "moderate"
+)
+
+type ModerateBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow ModerateBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *ModerateBindingParameters `json:"params,omitempty"`
+}
+
+type ModerateBindingParametersThresholds struct {
+	Sexual *float64 `json:"sexual,omitempty"`
+	Violence *float64 `json:"violence,omitempty"`
+}
+
+type ModerateBindingParameters struct {
+	LanguageCode *string `json:"language_code,omitempty"`
+	Thresholds *ModerateBindingParametersThresholds `json:"thresholds,omitempty"`
+	SamplingInterval *int `json:"sampling_interval,omitempty"`
+	MaxSamples *int `json:"max_samples,omitempty"`
+	OnFlagged *ActionOnFlagged `json:"on_flagged,omitempty"`
 }
 
 type ModerateJobWorkflow string
@@ -2155,6 +3021,7 @@ type ModerateJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow ModerateJobWorkflow `json:"workflow"`
@@ -2176,10 +3043,22 @@ type ModerateJobOutputsMaxScores struct {
 	Violence float64 `json:"violence"`
 }
 
+type ModerateJobOutputsFlaggedActionAction string
+
+const (
+	ModerateJobOutputsFlaggedActionActionDeletePlaybackIds ModerateJobOutputsFlaggedActionAction = "delete_playback_ids"
+)
+
+type ModerateJobOutputsFlaggedAction struct {
+	Action ModerateJobOutputsFlaggedActionAction `json:"action"`
+	DeletedPlaybackIds []string `json:"deleted_playback_ids"`
+}
+
 type ModerateJobOutputs struct {
 	ThumbnailScores []ModerateJobOutputsThumbnailScores `json:"thumbnail_scores"`
 	MaxScores ModerateJobOutputsMaxScores `json:"max_scores"`
 	ExceedsThreshold bool `json:"exceeds_threshold"`
+	FlaggedAction *ModerateJobOutputsFlaggedAction `json:"flagged_action,omitempty"`
 }
 
 type ModerateJobParametersThresholds struct {
@@ -2193,14 +3072,153 @@ type ModerateJobParameters struct {
 	Thresholds *ModerateJobParametersThresholds `json:"thresholds,omitempty"`
 	SamplingInterval *int `json:"sampling_interval,omitempty"`
 	MaxSamples *int `json:"max_samples,omitempty"`
+	OnFlagged *ActionOnFlagged `json:"on_flagged,omitempty"`
 }
 
 type ModerateJobResponse struct {
 	Data ModerateJob `json:"data"`
 }
 
+type NodeState any
+
+type NodeStateDispatchedStatus string
+
+const (
+	NodeStateDispatchedStatusDispatched NodeStateDispatchedStatus = "dispatched"
+)
+
+type NodeStateDispatchedWorkflowName string
+
+const (
+	NodeStateDispatchedWorkflowNameSummarize NodeStateDispatchedWorkflowName = "summarize"
+	NodeStateDispatchedWorkflowNameModerate NodeStateDispatchedWorkflowName = "moderate"
+	NodeStateDispatchedWorkflowNameGenerateChapters NodeStateDispatchedWorkflowName = "generate-chapters"
+	NodeStateDispatchedWorkflowNameFindScenes NodeStateDispatchedWorkflowName = "find-scenes"
+	NodeStateDispatchedWorkflowNameEditCaptions NodeStateDispatchedWorkflowName = "edit-captions"
+	NodeStateDispatchedWorkflowNameTranslateCaptions NodeStateDispatchedWorkflowName = "translate-captions"
+	NodeStateDispatchedWorkflowNameTranslateAudio NodeStateDispatchedWorkflowName = "translate-audio"
+	NodeStateDispatchedWorkflowNameAskQuestions NodeStateDispatchedWorkflowName = "ask-questions"
+	NodeStateDispatchedWorkflowNameFindKeyMoments NodeStateDispatchedWorkflowName = "find-key-moments"
+	NodeStateDispatchedWorkflowNameGenerateEngagementInsights NodeStateDispatchedWorkflowName = "generate-engagement-insights"
+	NodeStateDispatchedWorkflowNameGeneratePremiumCaptions NodeStateDispatchedWorkflowName = "generate-premium-captions"
+	NodeStateDispatchedWorkflowNameFindBestThumbnails NodeStateDispatchedWorkflowName = "find-best-thumbnails"
+)
+
+type NodeStateDispatched struct {
+	ReferenceId string `json:"reference_id"`
+	Status NodeStateDispatchedStatus `json:"status"`
+	WorkflowName NodeStateDispatchedWorkflowName `json:"workflow_name"`
+	JobId string `json:"job_id"`
+}
+
+type NodeStateFailedStatus string
+
+const (
+	NodeStateFailedStatusFailed NodeStateFailedStatus = "failed"
+)
+
+type NodeStateFailed struct {
+	ReferenceId string `json:"reference_id"`
+	Status NodeStateFailedStatus `json:"status"`
+	Reason string `json:"reason"`
+}
+
+type NodeStateWaitingForResourcesStatus string
+
+const (
+	NodeStateWaitingForResourcesStatusWaitingForResources NodeStateWaitingForResourcesStatus = "waiting_for_resources"
+)
+
+type NodeStateWaitingForResourcesWorkflowName string
+
+const (
+	NodeStateWaitingForResourcesWorkflowNameSummarize NodeStateWaitingForResourcesWorkflowName = "summarize"
+	NodeStateWaitingForResourcesWorkflowNameModerate NodeStateWaitingForResourcesWorkflowName = "moderate"
+	NodeStateWaitingForResourcesWorkflowNameGenerateChapters NodeStateWaitingForResourcesWorkflowName = "generate-chapters"
+	NodeStateWaitingForResourcesWorkflowNameFindScenes NodeStateWaitingForResourcesWorkflowName = "find-scenes"
+	NodeStateWaitingForResourcesWorkflowNameEditCaptions NodeStateWaitingForResourcesWorkflowName = "edit-captions"
+	NodeStateWaitingForResourcesWorkflowNameTranslateCaptions NodeStateWaitingForResourcesWorkflowName = "translate-captions"
+	NodeStateWaitingForResourcesWorkflowNameTranslateAudio NodeStateWaitingForResourcesWorkflowName = "translate-audio"
+	NodeStateWaitingForResourcesWorkflowNameAskQuestions NodeStateWaitingForResourcesWorkflowName = "ask-questions"
+	NodeStateWaitingForResourcesWorkflowNameFindKeyMoments NodeStateWaitingForResourcesWorkflowName = "find-key-moments"
+	NodeStateWaitingForResourcesWorkflowNameGenerateEngagementInsights NodeStateWaitingForResourcesWorkflowName = "generate-engagement-insights"
+	NodeStateWaitingForResourcesWorkflowNameGeneratePremiumCaptions NodeStateWaitingForResourcesWorkflowName = "generate-premium-captions"
+	NodeStateWaitingForResourcesWorkflowNameFindBestThumbnails NodeStateWaitingForResourcesWorkflowName = "find-best-thumbnails"
+)
+
+type NodeStateWaitingForResources struct {
+	ReferenceId string `json:"reference_id"`
+	Status NodeStateWaitingForResourcesStatus `json:"status"`
+	WorkflowName NodeStateWaitingForResourcesWorkflowName `json:"workflow_name"`
+}
+
+type NodeStateWaitingForSourceWorkflowStatus string
+
+const (
+	NodeStateWaitingForSourceWorkflowStatusWaitingForSourceWorkflow NodeStateWaitingForSourceWorkflowStatus = "waiting_for_source_workflow"
+)
+
+type NodeStateWaitingForSourceWorkflowWorkflowName string
+
+const (
+	NodeStateWaitingForSourceWorkflowWorkflowNameSummarize NodeStateWaitingForSourceWorkflowWorkflowName = "summarize"
+	NodeStateWaitingForSourceWorkflowWorkflowNameModerate NodeStateWaitingForSourceWorkflowWorkflowName = "moderate"
+	NodeStateWaitingForSourceWorkflowWorkflowNameGenerateChapters NodeStateWaitingForSourceWorkflowWorkflowName = "generate-chapters"
+	NodeStateWaitingForSourceWorkflowWorkflowNameFindScenes NodeStateWaitingForSourceWorkflowWorkflowName = "find-scenes"
+	NodeStateWaitingForSourceWorkflowWorkflowNameEditCaptions NodeStateWaitingForSourceWorkflowWorkflowName = "edit-captions"
+	NodeStateWaitingForSourceWorkflowWorkflowNameTranslateCaptions NodeStateWaitingForSourceWorkflowWorkflowName = "translate-captions"
+	NodeStateWaitingForSourceWorkflowWorkflowNameTranslateAudio NodeStateWaitingForSourceWorkflowWorkflowName = "translate-audio"
+	NodeStateWaitingForSourceWorkflowWorkflowNameAskQuestions NodeStateWaitingForSourceWorkflowWorkflowName = "ask-questions"
+	NodeStateWaitingForSourceWorkflowWorkflowNameFindKeyMoments NodeStateWaitingForSourceWorkflowWorkflowName = "find-key-moments"
+	NodeStateWaitingForSourceWorkflowWorkflowNameGenerateEngagementInsights NodeStateWaitingForSourceWorkflowWorkflowName = "generate-engagement-insights"
+	NodeStateWaitingForSourceWorkflowWorkflowNameGeneratePremiumCaptions NodeStateWaitingForSourceWorkflowWorkflowName = "generate-premium-captions"
+	NodeStateWaitingForSourceWorkflowWorkflowNameFindBestThumbnails NodeStateWaitingForSourceWorkflowWorkflowName = "find-best-thumbnails"
+)
+
+type NodeStateWaitingForSourceWorkflow struct {
+	ReferenceId string `json:"reference_id"`
+	Status NodeStateWaitingForSourceWorkflowStatus `json:"status"`
+	WorkflowName NodeStateWaitingForSourceWorkflowWorkflowName `json:"workflow_name"`
+	SourceWorkflows []string `json:"source_workflows"`
+}
+
+type OutputSteeringBrandTerms []string
+
+type OutputSteeringScope struct {
+	StartTime *float64 `json:"start_time,omitempty"`
+	EndTime *float64 `json:"end_time,omitempty"`
+}
+
+type OutputSteeringTaxonomy struct {
+	Name *string `json:"name,omitempty"`
+	Values []OutputSteeringTaxonomyValue `json:"values"`
+	AllowOther bool `json:"allow_other"`
+}
+
+type OutputSteeringTaxonomyValue struct {
+	Label string `json:"label"`
+	Description *string `json:"description,omitempty"`
+	Aliases []string `json:"aliases,omitempty"`
+}
+
 type Resources struct {
 	Assets []SlimlineAsset `json:"assets"`
+}
+
+type RunDirectiveRequest struct {
+	AssetId string `json:"asset_id"`
+}
+
+type ShotsResourceDeclarationType string
+
+const (
+	ShotsResourceDeclarationTypeVideoAssetShots ShotsResourceDeclarationType = "video.asset.shots"
+)
+
+type ShotsResourceDeclaration struct {
+	ReferenceId string `json:"reference_id"`
+	Type ShotsResourceDeclarationType `json:"type"`
+	Source *Source `json:"source,omitempty"`
 }
 
 type SlimlineAssetMeta struct {
@@ -2224,6 +3242,165 @@ type SlimlineAsset struct {
 	Links SlimlineAssetLinks `json:"_links"`
 }
 
+type Source any
+
+type SourceExternalVia string
+
+const (
+	SourceExternalViaExternal SourceExternalVia = "external"
+)
+
+type SourceExternal struct {
+	Via SourceExternalVia `json:"via"`
+}
+
+type SourceMuxApi any
+
+type SourceMuxApiCreateTrackVia string
+
+const (
+	SourceMuxApiCreateTrackViaMuxApi SourceMuxApiCreateTrackVia = "mux_api"
+)
+
+type SourceMuxApiCreateTrackAction string
+
+const (
+	SourceMuxApiCreateTrackActionCreateTrack SourceMuxApiCreateTrackAction = "create_track"
+)
+
+type SourceMuxApiCreateTrack struct {
+	Via SourceMuxApiCreateTrackVia `json:"via"`
+	Action SourceMuxApiCreateTrackAction `json:"action"`
+	Params SourceMuxApiCreateTrackParams `json:"params"`
+}
+
+type SourceMuxApiCreateTrackParamsType string
+
+const (
+	SourceMuxApiCreateTrackParamsTypeText SourceMuxApiCreateTrackParamsType = "text"
+	SourceMuxApiCreateTrackParamsTypeAudio SourceMuxApiCreateTrackParamsType = "audio"
+)
+
+type SourceMuxApiCreateTrackParams struct {
+	Url string `json:"url"`
+	LanguageCode string `json:"language_code"`
+	Type SourceMuxApiCreateTrackParamsType `json:"type"`
+}
+
+type SourceMuxApiGenerateSubtitlesVia string
+
+const (
+	SourceMuxApiGenerateSubtitlesViaMuxApi SourceMuxApiGenerateSubtitlesVia = "mux_api"
+)
+
+type SourceMuxApiGenerateSubtitlesAction string
+
+const (
+	SourceMuxApiGenerateSubtitlesActionGenerateSubtitles SourceMuxApiGenerateSubtitlesAction = "generate_subtitles"
+)
+
+type SourceMuxApiGenerateSubtitles struct {
+	Via SourceMuxApiGenerateSubtitlesVia `json:"via"`
+	Action SourceMuxApiGenerateSubtitlesAction `json:"action"`
+	Params *SourceMuxApiGenerateSubtitlesParams `json:"params,omitempty"`
+}
+
+type SourceMuxApiGenerateSubtitlesParams struct {
+	LanguageCode *string `json:"language_code,omitempty"`
+	SourceAudioLanguage *string `json:"source_audio_language,omitempty"`
+}
+
+type SourceMuxApiRequestShotsVia string
+
+const (
+	SourceMuxApiRequestShotsViaMuxApi SourceMuxApiRequestShotsVia = "mux_api"
+)
+
+type SourceMuxApiRequestShotsAction string
+
+const (
+	SourceMuxApiRequestShotsActionRequestShots SourceMuxApiRequestShotsAction = "request_shots"
+)
+
+type SourceMuxApiRequestShots struct {
+	Via SourceMuxApiRequestShotsVia `json:"via"`
+	Action SourceMuxApiRequestShotsAction `json:"action"`
+	Params *SourceMuxApiRequestShotsParams `json:"params,omitempty"`
+}
+
+type SourceMuxApiRequestShotsParamsImageSource string
+
+const (
+	SourceMuxApiRequestShotsParamsImageSourceCreateStoryboards SourceMuxApiRequestShotsParamsImageSource = "create_storyboards"
+	SourceMuxApiRequestShotsParamsImageSourceUseShotMidpoint SourceMuxApiRequestShotsParamsImageSource = "use_shot_midpoint"
+)
+
+type SourceMuxApiRequestShotsParams struct {
+	ImageSource *SourceMuxApiRequestShotsParamsImageSource `json:"image_source,omitempty"`
+}
+
+type SourceRequiredVia string
+
+const (
+	SourceRequiredViaRequired SourceRequiredVia = "required"
+)
+
+type SourceRequired struct {
+	Via SourceRequiredVia `json:"via"`
+}
+
+type SourceWorkflowVia string
+
+const (
+	SourceWorkflowViaWorkflow SourceWorkflowVia = "workflow"
+)
+
+type SourceWorkflow struct {
+	Via SourceWorkflowVia `json:"via"`
+	Binding string `json:"binding"`
+}
+
+type SummarizeBindingWorkflow string
+
+const (
+	SummarizeBindingWorkflowSummarize SummarizeBindingWorkflow = "summarize"
+)
+
+type SummarizeBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow SummarizeBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params *SummarizeBindingParameters `json:"params,omitempty"`
+}
+
+type SummarizeBindingParametersTone string
+
+const (
+	SummarizeBindingParametersToneNeutral SummarizeBindingParametersTone = "neutral"
+	SummarizeBindingParametersTonePlayful SummarizeBindingParametersTone = "playful"
+	SummarizeBindingParametersToneProfessional SummarizeBindingParametersTone = "professional"
+)
+
+type SummarizeBindingParametersPromptOverrides struct {
+	Task *string `json:"task,omitempty"`
+	Title *string `json:"title,omitempty"`
+	Description *string `json:"description,omitempty"`
+	Keywords *string `json:"keywords,omitempty"`
+	QualityGuidelines *string `json:"quality_guidelines,omitempty"`
+}
+
+type SummarizeBindingParameters struct {
+	Tone *SummarizeBindingParametersTone `json:"tone,omitempty"`
+	OutputSteering *SummarizeOutputSteering `json:"output_steering,omitempty"`
+	PromptOverrides *SummarizeBindingParametersPromptOverrides `json:"prompt_overrides,omitempty"`
+	TitleLength *int `json:"title_length,omitempty"`
+	DescriptionLength *int `json:"description_length,omitempty"`
+	TagCount *int `json:"tag_count,omitempty"`
+	LanguageCode *string `json:"language_code,omitempty"`
+	OutputLanguageCode *string `json:"output_language_code,omitempty"`
+	UpdateAssetMeta *bool `json:"update_asset_meta,omitempty"`
+}
+
 type SummarizeJobWorkflow string
 
 const (
@@ -2234,6 +3411,7 @@ type SummarizeJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow SummarizeJobWorkflow `json:"workflow"`
@@ -2269,16 +3447,138 @@ type SummarizeJobParametersPromptOverrides struct {
 type SummarizeJobParameters struct {
 	AssetId string `json:"asset_id"`
 	Tone *SummarizeJobParametersTone `json:"tone,omitempty"`
+	OutputSteering *SummarizeOutputSteering `json:"output_steering,omitempty"`
 	PromptOverrides *SummarizeJobParametersPromptOverrides `json:"prompt_overrides,omitempty"`
 	TitleLength *int `json:"title_length,omitempty"`
 	DescriptionLength *int `json:"description_length,omitempty"`
 	TagCount *int `json:"tag_count,omitempty"`
 	LanguageCode *string `json:"language_code,omitempty"`
 	OutputLanguageCode *string `json:"output_language_code,omitempty"`
+	UpdateAssetMeta *bool `json:"update_asset_meta,omitempty"`
 }
 
 type SummarizeJobResponse struct {
 	Data SummarizeJob `json:"data"`
+}
+
+type SummarizeOutputSteering struct {
+	TagTaxonomy *SummaryTagTaxonomy `json:"tag_taxonomy,omitempty"`
+	SummaryStyle *SummaryStyle `json:"summary_style,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms *OutputSteeringBrandTerms `json:"brand_terms,omitempty"`
+}
+
+type SummaryStyle string
+
+const (
+	SummaryStyleConcise SummaryStyle = "concise"
+	SummaryStyleDetailed SummaryStyle = "detailed"
+	SummaryStyleEditorial SummaryStyle = "editorial"
+)
+
+type SummaryTagTaxonomyValues struct {
+	Label string `json:"label"`
+	Description *string `json:"description,omitempty"`
+	Aliases []string `json:"aliases,omitempty"`
+}
+
+type SummaryTagTaxonomy struct {
+	Name *string `json:"name,omitempty"`
+	Values []SummaryTagTaxonomyValues `json:"values"`
+	AllowOther bool `json:"allow_other"`
+}
+
+type TrackResourceDeclarationType string
+
+const (
+	TrackResourceDeclarationTypeVideoAssetTrack TrackResourceDeclarationType = "video.asset.track"
+)
+
+type TrackResourceDeclarationKind string
+
+const (
+	TrackResourceDeclarationKindCaption TrackResourceDeclarationKind = "caption"
+	TrackResourceDeclarationKindAudio TrackResourceDeclarationKind = "audio"
+)
+
+type TrackResourceDeclaration struct {
+	ReferenceId string `json:"reference_id"`
+	Type TrackResourceDeclarationType `json:"type"`
+	Kind TrackResourceDeclarationKind `json:"kind"`
+	Language *string `json:"language,omitempty"`
+	Source *Source `json:"source,omitempty"`
+}
+
+type TranslateAudioBindingWorkflow string
+
+const (
+	TranslateAudioBindingWorkflowTranslateAudio TranslateAudioBindingWorkflow = "translate-audio"
+)
+
+type TranslateAudioBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow TranslateAudioBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params TranslateAudioBindingParameters `json:"params"`
+}
+
+type TranslateAudioBindingParameters struct {
+	ToLanguageCode string `json:"to_language_code"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+}
+
+type TranslateAudioJobWorkflow string
+
+const (
+	TranslateAudioJobWorkflowTranslateAudio TranslateAudioJobWorkflow = "translate-audio"
+)
+
+type TranslateAudioJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow TranslateAudioJobWorkflow `json:"workflow"`
+	Parameters TranslateAudioJobParameters `json:"parameters"`
+	Status JobStatus `json:"status"`
+	Outputs *TranslateAudioJobOutputs `json:"outputs,omitempty"`
+	Errors []JobError `json:"errors,omitempty"`
+	Resources *Resources `json:"resources,omitempty"`
+}
+
+type TranslateAudioJobOutputs struct {
+	UploadedTrackId *string `json:"uploaded_track_id,omitempty"`
+	TemporaryAudioUrl *string `json:"temporary_audio_url,omitempty"`
+}
+
+type TranslateAudioJobParameters struct {
+	AssetId string `json:"asset_id"`
+	ToLanguageCode string `json:"to_language_code"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+}
+
+type TranslateAudioJobResponse struct {
+	Data TranslateAudioJob `json:"data"`
+}
+
+type TranslateCaptionsBindingWorkflow string
+
+const (
+	TranslateCaptionsBindingWorkflowTranslateCaptions TranslateCaptionsBindingWorkflow = "translate-captions"
+)
+
+type TranslateCaptionsBinding struct {
+	ReferenceId string `json:"reference_id"`
+	Workflow TranslateCaptionsBindingWorkflow `json:"workflow"`
+	Inputs []string `json:"inputs,omitempty"`
+	Params TranslateCaptionsBindingParameters `json:"params"`
+}
+
+type TranslateCaptionsBindingParameters struct {
+	ToLanguageCode string `json:"to_language_code"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
 }
 
 type TranslateCaptionsJobWorkflow string
@@ -2291,6 +3591,7 @@ type TranslateCaptionsJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *JobDirectiveContext `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow TranslateCaptionsJobWorkflow `json:"workflow"`
@@ -2302,7 +3603,6 @@ type TranslateCaptionsJob struct {
 }
 
 type TranslateCaptionsJobOutputs struct {
-	TrackId *string `json:"track_id,omitempty"`
 	UploadedTrackId *string `json:"uploaded_track_id,omitempty"`
 	TemporaryVttUrl *string `json:"temporary_vtt_url,omitempty"`
 }
@@ -2318,6 +3618,8 @@ type TranslateCaptionsJobResponse struct {
 	Data TranslateCaptionsJob `json:"data"`
 }
 
+type WorkflowBinding any
+
 type RateLimitedResponse struct {
 	Errors []string `json:"errors"`
 }
@@ -2329,6 +3631,19 @@ type UnauthorizedResponseError struct {
 
 type UnauthorizedResponse struct {
 	Error UnauthorizedResponseError `json:"error"`
+}
+
+type PlaybackErrorResponseError struct {
+	Message string `json:"message"`
+	Messages []string `json:"messages,omitempty"`
+	Type *string `json:"type,omitempty"`
+	Code *int32 `json:"code,omitempty"`
+}
+
+type PlaybackErrorResponse struct {
+	Error *PlaybackErrorResponseError `json:"error,omitempty"`
+	Code *int32 `json:"code,omitempty"`
+	Message *string `json:"message,omitempty"`
 }
 
 type StatsCountsResponse struct {
@@ -2363,7 +3678,7 @@ type BaseWebhookEventEnvironment struct {
 type BaseWebhookEventAttempts struct {
 	WebhookId *int `json:"webhook_id,omitempty"`
 	ResponseStatusCode *int `json:"response_status_code,omitempty"`
-	ResponseHeaders map[string]any `json:"response_headers,omitempty"`
+	ResponseHeaders map[string]string `json:"response_headers,omitempty"`
 	ResponseBody *string `json:"response_body,omitempty"`
 	MaxAttempts *int `json:"max_attempts,omitempty"`
 	Id *string `json:"id,omitempty"`
@@ -2378,9 +3693,6 @@ type BaseWebhookEvent struct {
 	Object BaseWebhookEventObject `json:"object"`
 	Environment BaseWebhookEventEnvironment `json:"environment"`
 	Attempts []BaseWebhookEventAttempts `json:"attempts"`
-	RequestId *string `json:"request_id,omitempty"`
-	Accessor *string `json:"accessor,omitempty"`
-	AccessorSource *string `json:"accessor_source,omitempty"`
 }
 
 type WebhookAssetStatus string
@@ -2495,7 +3807,6 @@ type WebhookAssetTracks struct {
 	MaxHeight *int64 `json:"max_height,omitempty"`
 	MaxFrameRate *float64 `json:"max_frame_rate,omitempty"`
 	MaxChannels *int64 `json:"max_channels,omitempty"`
-	MaxChannelLayout *string `json:"max_channel_layout,omitempty"`
 	TextType *WebhookAssetTracksTextType `json:"text_type,omitempty"`
 	TextSource *WebhookAssetTracksTextSource `json:"text_source,omitempty"`
 	LanguageCode *string `json:"language_code,omitempty"`
@@ -2733,6 +4044,31 @@ type WebhookAssetProgress struct {
 	Progress float64 `json:"progress"`
 }
 
+type WebhookAssetDirectives struct {
+	Id string `json:"id"`
+}
+
+type WebhookAssetShotsStatus string
+
+const (
+	WebhookAssetShotsStatusPending WebhookAssetShotsStatus = "pending"
+	WebhookAssetShotsStatusCompleted WebhookAssetShotsStatus = "completed"
+	WebhookAssetShotsStatusErrored WebhookAssetShotsStatus = "errored"
+	WebhookAssetShotsStatusSkipped WebhookAssetShotsStatus = "skipped"
+	WebhookAssetShotsStatusDeleted WebhookAssetShotsStatus = "deleted"
+)
+
+type WebhookAssetShotsErrors struct {
+	Type *string `json:"type,omitempty"`
+	Messages []string `json:"messages,omitempty"`
+}
+
+type WebhookAssetShots struct {
+	Status WebhookAssetShotsStatus `json:"status"`
+	ShotsManifestUrl *string `json:"shots_manifest_url,omitempty"`
+	Errors *WebhookAssetShotsErrors `json:"errors,omitempty"`
+}
+
 type WebhookAsset struct {
 	Id string `json:"id"`
 	CreatedAt int32 `json:"created_at"`
@@ -2748,7 +4084,6 @@ type WebhookAsset struct {
 	PlaybackIds []WebhookAssetPlaybackIds `json:"playback_ids,omitempty"`
 	Tracks []WebhookAssetTracks `json:"tracks,omitempty"`
 	Errors *WebhookAssetErrors `json:"errors,omitempty"`
-	PerTitleEncode *bool `json:"per_title_encode,omitempty"`
 	UploadId *string `json:"upload_id,omitempty"`
 	IsLive *bool `json:"is_live,omitempty"`
 	Passthrough *string `json:"passthrough,omitempty"`
@@ -2765,6 +4100,9 @@ type WebhookAsset struct {
 	IngestType *WebhookAssetIngestType `json:"ingest_type,omitempty"`
 	Meta *WebhookAssetMeta `json:"meta,omitempty"`
 	Progress WebhookAssetProgress `json:"progress"`
+	Directives []WebhookAssetDirectives `json:"directives,omitempty"`
+	GenerateShots *bool `json:"generate_shots,omitempty"`
+	Shots *WebhookAssetShots `json:"shots,omitempty"`
 }
 
 type WebhookAssetTrackType string
@@ -2813,7 +4151,6 @@ type WebhookAssetTrack struct {
 	MaxHeight *int64 `json:"max_height,omitempty"`
 	MaxFrameRate *float64 `json:"max_frame_rate,omitempty"`
 	MaxChannels *int64 `json:"max_channels,omitempty"`
-	MaxChannelLayout *string `json:"max_channel_layout,omitempty"`
 	TextType *WebhookAssetTrackTextType `json:"text_type,omitempty"`
 	TextSource *WebhookAssetTrackTextSource `json:"text_source,omitempty"`
 	LanguageCode *string `json:"language_code,omitempty"`
@@ -2825,6 +4162,27 @@ type WebhookAssetTrack struct {
 	AutoLanguageConfidence *float64 `json:"auto_language_confidence,omitempty"`
 	AssetId *string `json:"asset_id,omitempty"`
 	Error *WebhookAssetTrackError `json:"error,omitempty"`
+}
+
+type WebhookAssetShotsStatus string
+
+const (
+	WebhookAssetShotsStatusPending WebhookAssetShotsStatus = "pending"
+	WebhookAssetShotsStatusCompleted WebhookAssetShotsStatus = "completed"
+	WebhookAssetShotsStatusErrored WebhookAssetShotsStatus = "errored"
+	WebhookAssetShotsStatusSkipped WebhookAssetShotsStatus = "skipped"
+	WebhookAssetShotsStatusDeleted WebhookAssetShotsStatus = "deleted"
+)
+
+type WebhookAssetShotsErrors struct {
+	Type *string `json:"type,omitempty"`
+	Messages []string `json:"messages,omitempty"`
+}
+
+type WebhookAssetShots struct {
+	Status WebhookAssetShotsStatus `json:"status"`
+	ShotsManifestUrl *string `json:"shots_manifest_url,omitempty"`
+	Errors *WebhookAssetShotsErrors `json:"errors,omitempty"`
 }
 
 type WebhookAssetStaticRenditionName string
@@ -3125,11 +4483,14 @@ type WebhookDirectUploadNewAssetSettingsMeta struct {
 	ExternalId *string `json:"external_id,omitempty"`
 }
 
+type WebhookDirectUploadNewAssetSettingsDirectives struct {
+	Id string `json:"id"`
+}
+
 type WebhookDirectUploadNewAssetSettings struct {
 	Inputs []WebhookDirectUploadNewAssetSettingsInputs `json:"inputs,omitempty"`
 	PlaybackPolicies []WebhookDirectUploadNewAssetSettingsPlaybackPolicies `json:"playback_policies,omitempty"`
 	AdvancedPlaybackPolicies []WebhookDirectUploadNewAssetSettingsAdvancedPlaybackPolicies `json:"advanced_playback_policies,omitempty"`
-	PerTitleEncode *bool `json:"per_title_encode,omitempty"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	Mp4Support *WebhookDirectUploadNewAssetSettingsMp4Support `json:"mp4_support,omitempty"`
 	NormalizeAudio *bool `json:"normalize_audio,omitempty"`
@@ -3141,6 +4502,8 @@ type WebhookDirectUploadNewAssetSettings struct {
 	StaticRenditions []WebhookDirectUploadNewAssetSettingsStaticRenditions `json:"static_renditions,omitempty"`
 	Meta *WebhookDirectUploadNewAssetSettingsMeta `json:"meta,omitempty"`
 	CopyOverlays *bool `json:"copy_overlays,omitempty"`
+	Directives []WebhookDirectUploadNewAssetSettingsDirectives `json:"directives,omitempty"`
+	GenerateShots *bool `json:"generate_shots,omitempty"`
 }
 
 type WebhookDirectUpload struct {
@@ -3352,11 +4715,14 @@ type WebhookLiveStreamNewAssetSettingsMeta struct {
 	ExternalId *string `json:"external_id,omitempty"`
 }
 
+type WebhookLiveStreamNewAssetSettingsDirectives struct {
+	Id string `json:"id"`
+}
+
 type WebhookLiveStreamNewAssetSettings struct {
 	Inputs []WebhookLiveStreamNewAssetSettingsInputs `json:"inputs,omitempty"`
 	PlaybackPolicies []WebhookLiveStreamNewAssetSettingsPlaybackPolicies `json:"playback_policies,omitempty"`
 	AdvancedPlaybackPolicies []WebhookLiveStreamNewAssetSettingsAdvancedPlaybackPolicies `json:"advanced_playback_policies,omitempty"`
-	PerTitleEncode *bool `json:"per_title_encode,omitempty"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	Mp4Support *WebhookLiveStreamNewAssetSettingsMp4Support `json:"mp4_support,omitempty"`
 	NormalizeAudio *bool `json:"normalize_audio,omitempty"`
@@ -3368,6 +4734,8 @@ type WebhookLiveStreamNewAssetSettings struct {
 	StaticRenditions []WebhookLiveStreamNewAssetSettingsStaticRenditions `json:"static_renditions,omitempty"`
 	Meta *WebhookLiveStreamNewAssetSettingsMeta `json:"meta,omitempty"`
 	CopyOverlays *bool `json:"copy_overlays,omitempty"`
+	Directives []WebhookLiveStreamNewAssetSettingsDirectives `json:"directives,omitempty"`
+	GenerateShots *bool `json:"generate_shots,omitempty"`
 }
 
 type WebhookLiveStreamEmbeddedSubtitlesLanguageChannel string
@@ -3590,6 +4958,11 @@ type WebhookVideoDeliveryHighTraffic struct {
 	Id *string `json:"id,omitempty"`
 }
 
+type WebhookAskQuestionsJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
+}
+
 type WebhookAskQuestionsJobWorkflow string
 
 const (
@@ -3599,12 +4972,14 @@ const (
 type WebhookAskQuestionsJobParametersQuestions struct {
 	Question string `json:"question"`
 	AnswerOptions []string `json:"answer_options,omitempty"`
+	FreeFormReply *bool `json:"free_form_reply,omitempty"`
 }
 
 type WebhookAskQuestionsJobParameters struct {
 	AssetId string `json:"asset_id"`
 	Questions []WebhookAskQuestionsJobParametersQuestions `json:"questions"`
 	LanguageCode *string `json:"language_code,omitempty"`
+	MaxFreeFormAnswerLength *int `json:"max_free_form_answer_length,omitempty"`
 }
 
 type WebhookAskQuestionsJobStatus string
@@ -3664,6 +5039,7 @@ type WebhookAskQuestionsJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookAskQuestionsJobDirective `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow WebhookAskQuestionsJobWorkflow `json:"workflow"`
@@ -3672,6 +5048,121 @@ type WebhookAskQuestionsJob struct {
 	Outputs *WebhookAskQuestionsJobOutputs `json:"outputs,omitempty"`
 	Errors []WebhookAskQuestionsJobErrors `json:"errors,omitempty"`
 	Resources *WebhookAskQuestionsJobResources `json:"resources,omitempty"`
+}
+
+type WebhookEditCaptionsJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
+}
+
+type WebhookEditCaptionsJobWorkflow string
+
+const (
+	WebhookEditCaptionsJobWorkflowEditCaptions WebhookEditCaptionsJobWorkflow = "edit-captions"
+)
+
+type WebhookEditCaptionsJobParametersAutoCensorProfanityDetectionMethod string
+
+const (
+	WebhookEditCaptionsJobParametersAutoCensorProfanityDetectionMethodLlm WebhookEditCaptionsJobParametersAutoCensorProfanityDetectionMethod = "llm"
+)
+
+type WebhookEditCaptionsJobParametersAutoCensorProfanityMode string
+
+const (
+	WebhookEditCaptionsJobParametersAutoCensorProfanityModeBlank WebhookEditCaptionsJobParametersAutoCensorProfanityMode = "blank"
+	WebhookEditCaptionsJobParametersAutoCensorProfanityModeRemove WebhookEditCaptionsJobParametersAutoCensorProfanityMode = "remove"
+	WebhookEditCaptionsJobParametersAutoCensorProfanityModeMask WebhookEditCaptionsJobParametersAutoCensorProfanityMode = "mask"
+)
+
+type WebhookEditCaptionsJobParametersAutoCensorProfanity struct {
+	DetectionMethod *WebhookEditCaptionsJobParametersAutoCensorProfanityDetectionMethod `json:"detection_method,omitempty"`
+	Mode *WebhookEditCaptionsJobParametersAutoCensorProfanityMode `json:"mode,omitempty"`
+	AlwaysCensor []string `json:"always_censor,omitempty"`
+	NeverCensor []string `json:"never_censor,omitempty"`
+}
+
+type WebhookEditCaptionsJobParametersReplacements struct {
+	Find string `json:"find"`
+	Replace string `json:"replace"`
+	CaseSensitive *bool `json:"case_sensitive,omitempty"`
+}
+
+type WebhookEditCaptionsJobParameters struct {
+	AssetId string `json:"asset_id"`
+	TrackId string `json:"track_id"`
+	AutoCensorProfanity *WebhookEditCaptionsJobParametersAutoCensorProfanity `json:"auto_censor_profanity,omitempty"`
+	Replacements []WebhookEditCaptionsJobParametersReplacements `json:"replacements,omitempty"`
+	UploadToMux *bool `json:"upload_to_mux,omitempty"`
+	DeleteOriginalTrack *bool `json:"delete_original_track,omitempty"`
+	TrackNameSuffix *string `json:"track_name_suffix,omitempty"`
+}
+
+type WebhookEditCaptionsJobStatus string
+
+const (
+	WebhookEditCaptionsJobStatusPending WebhookEditCaptionsJobStatus = "pending"
+	WebhookEditCaptionsJobStatusProcessing WebhookEditCaptionsJobStatus = "processing"
+	WebhookEditCaptionsJobStatusCompleted WebhookEditCaptionsJobStatus = "completed"
+	WebhookEditCaptionsJobStatusErrored WebhookEditCaptionsJobStatus = "errored"
+	WebhookEditCaptionsJobStatusCancelled WebhookEditCaptionsJobStatus = "cancelled"
+)
+
+type WebhookEditCaptionsJobOutputs struct {
+	TotalReplacementCount int `json:"total_replacement_count"`
+	UploadedTrackId *string `json:"uploaded_track_id,omitempty"`
+	TemporaryVttUrl *string `json:"temporary_vtt_url,omitempty"`
+}
+
+type WebhookEditCaptionsJobErrors struct {
+	Type string `json:"type"`
+	Message string `json:"message"`
+	Retryable *bool `json:"retryable,omitempty"`
+}
+
+type WebhookEditCaptionsJobResourcesAssetsMeta struct {
+	Title *string `json:"title,omitempty"`
+	CreatorId *string `json:"creator_id,omitempty"`
+	ExternalId *string `json:"external_id,omitempty"`
+}
+
+type WebhookEditCaptionsJobResourcesAssetsLinksSelf struct {
+	Href string `json:"href"`
+}
+
+type WebhookEditCaptionsJobResourcesAssetsLinks struct {
+	Self WebhookEditCaptionsJobResourcesAssetsLinksSelf `json:"self"`
+}
+
+type WebhookEditCaptionsJobResourcesAssets struct {
+	Id string `json:"id"`
+	Meta *WebhookEditCaptionsJobResourcesAssetsMeta `json:"meta,omitempty"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	Links WebhookEditCaptionsJobResourcesAssetsLinks `json:"_links"`
+}
+
+type WebhookEditCaptionsJobResources struct {
+	Assets []WebhookEditCaptionsJobResourcesAssets `json:"assets"`
+}
+
+type WebhookEditCaptionsJob struct {
+	Id string `json:"id"`
+	Passthrough *string `json:"passthrough,omitempty"`
+	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookEditCaptionsJobDirective `json:"directive,omitempty"`
+	CreatedAt int `json:"created_at"`
+	UpdatedAt int `json:"updated_at"`
+	Workflow WebhookEditCaptionsJobWorkflow `json:"workflow"`
+	Parameters WebhookEditCaptionsJobParameters `json:"parameters"`
+	Status WebhookEditCaptionsJobStatus `json:"status"`
+	Outputs *WebhookEditCaptionsJobOutputs `json:"outputs,omitempty"`
+	Errors []WebhookEditCaptionsJobErrors `json:"errors,omitempty"`
+	Resources *WebhookEditCaptionsJobResources `json:"resources,omitempty"`
+}
+
+type WebhookFindKeyMomentsJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
 }
 
 type WebhookFindKeyMomentsJobWorkflow string
@@ -3685,10 +5176,49 @@ type WebhookFindKeyMomentsJobParametersTargetDurationMs struct {
 	Max int `json:"max"`
 }
 
+type WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy string
+
+const (
+	WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategyStandaloneHooks WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy = "standalone_hooks"
+	WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategyEducationalTakeaways WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy = "educational_takeaways"
+	WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategyStoryBeats WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy = "story_beats"
+	WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategyProductMoments WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy = "product_moments"
+	WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategySpeakerHighlights WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy = "speaker_highlights"
+)
+
+type WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyle string
+
+const (
+	WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyleDescriptive WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyle = "descriptive"
+	WebhookFindKeyMomentsJobParametersOutputSteeringTitleStylePunchy WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyle = "punchy"
+	WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyleEducational WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyle = "educational"
+	WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyleSocial WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyle = "social"
+)
+
+type WebhookFindKeyMomentsJobParametersOutputSteeringRubricPriorities string
+
+const (
+	WebhookFindKeyMomentsJobParametersOutputSteeringRubricPrioritiesClarityInIsolation WebhookFindKeyMomentsJobParametersOutputSteeringRubricPriorities = "clarity_in_isolation"
+	WebhookFindKeyMomentsJobParametersOutputSteeringRubricPrioritiesEmotionalIntensity WebhookFindKeyMomentsJobParametersOutputSteeringRubricPriorities = "emotional_intensity"
+	WebhookFindKeyMomentsJobParametersOutputSteeringRubricPrioritiesNovelty WebhookFindKeyMomentsJobParametersOutputSteeringRubricPriorities = "novelty"
+	WebhookFindKeyMomentsJobParametersOutputSteeringRubricPrioritiesSoundbiteQuality WebhookFindKeyMomentsJobParametersOutputSteeringRubricPriorities = "soundbite_quality"
+)
+
+type WebhookFindKeyMomentsJobParametersOutputSteering struct {
+	Scope *any `json:"scope,omitempty"`
+	SelectionStrategy *WebhookFindKeyMomentsJobParametersOutputSteeringSelectionStrategy `json:"selection_strategy,omitempty"`
+	TitleStyle *WebhookFindKeyMomentsJobParametersOutputSteeringTitleStyle `json:"title_style,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms []string `json:"brand_terms,omitempty"`
+	TopicTaxonomy *any `json:"topic_taxonomy,omitempty"`
+	RubricPriorities []WebhookFindKeyMomentsJobParametersOutputSteeringRubricPriorities `json:"rubric_priorities,omitempty"`
+}
+
 type WebhookFindKeyMomentsJobParameters struct {
 	AssetId string `json:"asset_id"`
 	MaxMoments *int `json:"max_moments,omitempty"`
 	TargetDurationMs *WebhookFindKeyMomentsJobParametersTargetDurationMs `json:"target_duration_ms,omitempty"`
+	OutputSteering *WebhookFindKeyMomentsJobParametersOutputSteering `json:"output_steering,omitempty"`
 }
 
 type WebhookFindKeyMomentsJobStatus string
@@ -3707,6 +5237,11 @@ type WebhookFindKeyMomentsJobOutputsMomentsCues struct {
 	Text string `json:"text"`
 }
 
+type WebhookFindKeyMomentsJobOutputsMomentsQuotableSegment struct {
+	StartMs float64 `json:"start_ms"`
+	Text string `json:"text"`
+}
+
 type WebhookFindKeyMomentsJobOutputsMomentsNotableVisualConcepts struct {
 	Concept string `json:"concept"`
 	Score float64 `json:"score"`
@@ -3719,6 +5254,7 @@ type WebhookFindKeyMomentsJobOutputsMoments struct {
 	Cues []WebhookFindKeyMomentsJobOutputsMomentsCues `json:"cues"`
 	OverallScore float64 `json:"overall_score"`
 	Title string `json:"title"`
+	QuotableSegment *WebhookFindKeyMomentsJobOutputsMomentsQuotableSegment `json:"quotable_segment,omitempty"`
 	AudibleNarrative string `json:"audible_narrative"`
 	NotableAudibleConcepts []string `json:"notable_audible_concepts"`
 	VisualNarrative *string `json:"visual_narrative,omitempty"`
@@ -3764,6 +5300,7 @@ type WebhookFindKeyMomentsJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookFindKeyMomentsJobDirective `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow WebhookFindKeyMomentsJobWorkflow `json:"workflow"`
@@ -3774,11 +5311,41 @@ type WebhookFindKeyMomentsJob struct {
 	Resources *WebhookFindKeyMomentsJobResources `json:"resources,omitempty"`
 }
 
+type WebhookGenerateChaptersJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
+}
+
 type WebhookGenerateChaptersJobWorkflow string
 
 const (
 	WebhookGenerateChaptersJobWorkflowGenerateChapters WebhookGenerateChaptersJobWorkflow = "generate-chapters"
 )
+
+type WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle string
+
+const (
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterStyleDescriptive WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle = "descriptive"
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterStylePunchy WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle = "punchy"
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterStyleEducational WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle = "educational"
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterStyleSeo WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle = "seo"
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterStylePlatformNeutral WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle = "platform_neutral"
+)
+
+type WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularity string
+
+const (
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularityCoarse WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularity = "coarse"
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularityBalanced WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularity = "balanced"
+	WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularityFine WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularity = "fine"
+)
+
+type WebhookGenerateChaptersJobParametersOutputSteering struct {
+	ChapterStyle *WebhookGenerateChaptersJobParametersOutputSteeringChapterStyle `json:"chapter_style,omitempty"`
+	ChapterGranularity *WebhookGenerateChaptersJobParametersOutputSteeringChapterGranularity `json:"chapter_granularity,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms []string `json:"brand_terms,omitempty"`
+}
 
 type WebhookGenerateChaptersJobParametersPromptOverrides struct {
 	Task *string `json:"task,omitempty"`
@@ -3791,6 +5358,7 @@ type WebhookGenerateChaptersJobParameters struct {
 	AssetId string `json:"asset_id"`
 	LanguageCode *string `json:"language_code,omitempty"`
 	OutputLanguageCode *string `json:"output_language_code,omitempty"`
+	OutputSteering *WebhookGenerateChaptersJobParametersOutputSteering `json:"output_steering,omitempty"`
 	PromptOverrides *WebhookGenerateChaptersJobParametersPromptOverrides `json:"prompt_overrides,omitempty"`
 }
 
@@ -3848,6 +5416,7 @@ type WebhookGenerateChaptersJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookGenerateChaptersJobDirective `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow WebhookGenerateChaptersJobWorkflow `json:"workflow"`
@@ -3856,6 +5425,11 @@ type WebhookGenerateChaptersJob struct {
 	Outputs *WebhookGenerateChaptersJobOutputs `json:"outputs,omitempty"`
 	Errors []WebhookGenerateChaptersJobErrors `json:"errors,omitempty"`
 	Resources *WebhookGenerateChaptersJobResources `json:"resources,omitempty"`
+}
+
+type WebhookModerateJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
 }
 
 type WebhookModerateJobWorkflow string
@@ -3869,12 +5443,23 @@ type WebhookModerateJobParametersThresholds struct {
 	Violence *float64 `json:"violence,omitempty"`
 }
 
+type WebhookModerateJobParametersOnFlaggedAction string
+
+const (
+	WebhookModerateJobParametersOnFlaggedActionDeletePlaybackIds WebhookModerateJobParametersOnFlaggedAction = "delete_playback_ids"
+)
+
+type WebhookModerateJobParametersOnFlagged struct {
+	Action WebhookModerateJobParametersOnFlaggedAction `json:"action"`
+}
+
 type WebhookModerateJobParameters struct {
 	AssetId string `json:"asset_id"`
 	LanguageCode *string `json:"language_code,omitempty"`
 	Thresholds *WebhookModerateJobParametersThresholds `json:"thresholds,omitempty"`
 	SamplingInterval *int `json:"sampling_interval,omitempty"`
 	MaxSamples *int `json:"max_samples,omitempty"`
+	OnFlagged *WebhookModerateJobParametersOnFlagged `json:"on_flagged,omitempty"`
 }
 
 type WebhookModerateJobStatus string
@@ -3898,10 +5483,22 @@ type WebhookModerateJobOutputsMaxScores struct {
 	Violence float64 `json:"violence"`
 }
 
+type WebhookModerateJobOutputsFlaggedActionAction string
+
+const (
+	WebhookModerateJobOutputsFlaggedActionActionDeletePlaybackIds WebhookModerateJobOutputsFlaggedActionAction = "delete_playback_ids"
+)
+
+type WebhookModerateJobOutputsFlaggedAction struct {
+	Action WebhookModerateJobOutputsFlaggedActionAction `json:"action"`
+	DeletedPlaybackIds []string `json:"deleted_playback_ids"`
+}
+
 type WebhookModerateJobOutputs struct {
 	ThumbnailScores []WebhookModerateJobOutputsThumbnailScores `json:"thumbnail_scores"`
 	MaxScores WebhookModerateJobOutputsMaxScores `json:"max_scores"`
 	ExceedsThreshold bool `json:"exceeds_threshold"`
+	FlaggedAction *WebhookModerateJobOutputsFlaggedAction `json:"flagged_action,omitempty"`
 }
 
 type WebhookModerateJobErrors struct {
@@ -3939,6 +5536,7 @@ type WebhookModerateJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookModerateJobDirective `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow WebhookModerateJobWorkflow `json:"workflow"`
@@ -3947,6 +5545,11 @@ type WebhookModerateJob struct {
 	Outputs *WebhookModerateJobOutputs `json:"outputs,omitempty"`
 	Errors []WebhookModerateJobErrors `json:"errors,omitempty"`
 	Resources *WebhookModerateJobResources `json:"resources,omitempty"`
+}
+
+type WebhookSummarizeJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
 }
 
 type WebhookSummarizeJobWorkflow string
@@ -3963,6 +5566,33 @@ const (
 	WebhookSummarizeJobParametersToneProfessional WebhookSummarizeJobParametersTone = "professional"
 )
 
+type WebhookSummarizeJobParametersOutputSteeringTagTaxonomyValues struct {
+	Label string `json:"label"`
+	Description *string `json:"description,omitempty"`
+	Aliases []string `json:"aliases,omitempty"`
+}
+
+type WebhookSummarizeJobParametersOutputSteeringTagTaxonomy struct {
+	Name *string `json:"name,omitempty"`
+	Values []WebhookSummarizeJobParametersOutputSteeringTagTaxonomyValues `json:"values"`
+	AllowOther bool `json:"allow_other"`
+}
+
+type WebhookSummarizeJobParametersOutputSteeringSummaryStyle string
+
+const (
+	WebhookSummarizeJobParametersOutputSteeringSummaryStyleConcise WebhookSummarizeJobParametersOutputSteeringSummaryStyle = "concise"
+	WebhookSummarizeJobParametersOutputSteeringSummaryStyleDetailed WebhookSummarizeJobParametersOutputSteeringSummaryStyle = "detailed"
+	WebhookSummarizeJobParametersOutputSteeringSummaryStyleEditorial WebhookSummarizeJobParametersOutputSteeringSummaryStyle = "editorial"
+)
+
+type WebhookSummarizeJobParametersOutputSteering struct {
+	TagTaxonomy *WebhookSummarizeJobParametersOutputSteeringTagTaxonomy `json:"tag_taxonomy,omitempty"`
+	SummaryStyle *WebhookSummarizeJobParametersOutputSteeringSummaryStyle `json:"summary_style,omitempty"`
+	Audience *string `json:"audience,omitempty"`
+	BrandTerms []string `json:"brand_terms,omitempty"`
+}
+
 type WebhookSummarizeJobParametersPromptOverrides struct {
 	Task *string `json:"task,omitempty"`
 	Title *string `json:"title,omitempty"`
@@ -3974,12 +5604,14 @@ type WebhookSummarizeJobParametersPromptOverrides struct {
 type WebhookSummarizeJobParameters struct {
 	AssetId string `json:"asset_id"`
 	Tone *WebhookSummarizeJobParametersTone `json:"tone,omitempty"`
+	OutputSteering *WebhookSummarizeJobParametersOutputSteering `json:"output_steering,omitempty"`
 	PromptOverrides *WebhookSummarizeJobParametersPromptOverrides `json:"prompt_overrides,omitempty"`
 	TitleLength *int `json:"title_length,omitempty"`
 	DescriptionLength *int `json:"description_length,omitempty"`
 	TagCount *int `json:"tag_count,omitempty"`
 	LanguageCode *string `json:"language_code,omitempty"`
 	OutputLanguageCode *string `json:"output_language_code,omitempty"`
+	UpdateAssetMeta *bool `json:"update_asset_meta,omitempty"`
 }
 
 type WebhookSummarizeJobStatus string
@@ -4033,6 +5665,7 @@ type WebhookSummarizeJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookSummarizeJobDirective `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow WebhookSummarizeJobWorkflow `json:"workflow"`
@@ -4041,6 +5674,11 @@ type WebhookSummarizeJob struct {
 	Outputs *WebhookSummarizeJobOutputs `json:"outputs,omitempty"`
 	Errors []WebhookSummarizeJobErrors `json:"errors,omitempty"`
 	Resources *WebhookSummarizeJobResources `json:"resources,omitempty"`
+}
+
+type WebhookTranslateCaptionsJobDirective struct {
+	Id string `json:"id"`
+	RunId string `json:"run_id"`
 }
 
 type WebhookTranslateCaptionsJobWorkflow string
@@ -4067,7 +5705,6 @@ const (
 )
 
 type WebhookTranslateCaptionsJobOutputs struct {
-	TrackId *string `json:"track_id,omitempty"`
 	UploadedTrackId *string `json:"uploaded_track_id,omitempty"`
 	TemporaryVttUrl *string `json:"temporary_vtt_url,omitempty"`
 }
@@ -4107,6 +5744,7 @@ type WebhookTranslateCaptionsJob struct {
 	Id string `json:"id"`
 	Passthrough *string `json:"passthrough,omitempty"`
 	UnitsConsumed int `json:"units_consumed"`
+	Directive *WebhookTranslateCaptionsJobDirective `json:"directive,omitempty"`
 	CreatedAt int `json:"created_at"`
 	UpdatedAt int `json:"updated_at"`
 	Workflow WebhookTranslateCaptionsJobWorkflow `json:"workflow"`
@@ -4630,6 +6268,27 @@ const (
 	ListAllMetricValuesParamDimensionVideoCdnTrace ListAllMetricValuesParamDimension = "video_cdn_trace"
 )
 
+type GetEngagementHotspotsAssetParamOrderDirection string
+
+const (
+	GetEngagementHotspotsAssetParamOrderDirectionAsc GetEngagementHotspotsAssetParamOrderDirection = "asc"
+	GetEngagementHotspotsAssetParamOrderDirectionDesc GetEngagementHotspotsAssetParamOrderDirection = "desc"
+)
+
+type GetEngagementHotspotsVideoParamOrderDirection string
+
+const (
+	GetEngagementHotspotsVideoParamOrderDirectionAsc GetEngagementHotspotsVideoParamOrderDirection = "asc"
+	GetEngagementHotspotsVideoParamOrderDirectionDesc GetEngagementHotspotsVideoParamOrderDirection = "desc"
+)
+
+type GetEngagementHotspotsPlaybackIdParamOrderDirection string
+
+const (
+	GetEngagementHotspotsPlaybackIdParamOrderDirectionAsc GetEngagementHotspotsPlaybackIdParamOrderDirection = "asc"
+	GetEngagementHotspotsPlaybackIdParamOrderDirectionDesc GetEngagementHotspotsPlaybackIdParamOrderDirection = "desc"
+)
+
 type GetMonitoringBreakdownParamMONITORINGMETRICID string
 
 const (
@@ -4850,9 +6509,15 @@ const (
 	ListJobsParamWorkflowSummarize ListJobsParamWorkflow = "summarize"
 	ListJobsParamWorkflowModerate ListJobsParamWorkflow = "moderate"
 	ListJobsParamWorkflowGenerateChapters ListJobsParamWorkflow = "generate-chapters"
+	ListJobsParamWorkflowFindScenes ListJobsParamWorkflow = "find-scenes"
+	ListJobsParamWorkflowEditCaptions ListJobsParamWorkflow = "edit-captions"
 	ListJobsParamWorkflowTranslateCaptions ListJobsParamWorkflow = "translate-captions"
+	ListJobsParamWorkflowTranslateAudio ListJobsParamWorkflow = "translate-audio"
 	ListJobsParamWorkflowAskQuestions ListJobsParamWorkflow = "ask-questions"
 	ListJobsParamWorkflowFindKeyMoments ListJobsParamWorkflow = "find-key-moments"
+	ListJobsParamWorkflowGenerateEngagementInsights ListJobsParamWorkflow = "generate-engagement-insights"
+	ListJobsParamWorkflowGeneratePremiumCaptions ListJobsParamWorkflow = "generate-premium-captions"
+	ListJobsParamWorkflowFindBestThumbnails ListJobsParamWorkflow = "find-best-thumbnails"
 )
 
 type GetThumbnailParamEXTENSION string

@@ -80,6 +80,18 @@ type AssetsAPI interface {
 	GenerateAssetTrackSubtitles(ctx context.Context, aSSETID string, tRACKID string, body *GenerateTrackSubtitlesRequest, opts RequestOptions) (*GenerateTrackSubtitlesResponse, error)
 	// POST /video/v1/assets/{ASSET_ID}/tracks/{TRACK_ID}/generate-subtitles
 	GenerateAssetTrackSubtitlesWithResponse(ctx context.Context, aSSETID string, tRACKID string, body *GenerateTrackSubtitlesRequest, opts RequestOptions) (*GenerateTrackSubtitlesResponse, *http.Response, error)
+	// GET /video/v1/assets/{ASSET_ID}/shots
+	GetAssetShots(ctx context.Context, aSSETID string, opts RequestOptions) (*GetAssetShotsResponse, error)
+	// GET /video/v1/assets/{ASSET_ID}/shots
+	GetAssetShotsWithResponse(ctx context.Context, aSSETID string, opts RequestOptions) (*GetAssetShotsResponse, *http.Response, error)
+	// POST /video/v1/assets/{ASSET_ID}/shots
+	GenerateAssetShots(ctx context.Context, aSSETID string, body *GenerateAssetShotsRequest, opts RequestOptions) (*GenerateAssetShotsResponse, error)
+	// POST /video/v1/assets/{ASSET_ID}/shots
+	GenerateAssetShotsWithResponse(ctx context.Context, aSSETID string, body *GenerateAssetShotsRequest, opts RequestOptions) (*GenerateAssetShotsResponse, *http.Response, error)
+	// DELETE /video/v1/assets/{ASSET_ID}/shots
+	DeleteAssetShots(ctx context.Context, aSSETID string, opts RequestOptions) error
+	// DELETE /video/v1/assets/{ASSET_ID}/shots
+	DeleteAssetShotsWithResponse(ctx context.Context, aSSETID string, opts RequestOptions) (*http.Response, error)
 }
 
 type NetHTTPAssetsAPI struct {
@@ -1538,4 +1550,248 @@ func (a *NetHTTPAssetsAPI) GenerateAssetTrackSubtitlesWithResponse(ctx context.C
 		req.Header.Set(k, v)
 	}
 	return ExecuteWithResponse[*GenerateTrackSubtitlesResponse](client, req, opts)
+}
+
+// GET /video/v1/assets/{ASSET_ID}/shots
+func (a *NetHTTPAssetsAPI) GetAssetShots(ctx context.Context, aSSETID string, opts RequestOptions) (result *GetAssetShotsResponse, err error) {
+	client := opts.Client
+	if client == nil {
+		client = a.client
+	}
+	if client == nil {
+		err = Wrap(APIErrorKindTransport, errors.New("APIClient is nil"))
+		return
+	}
+	baseURL := opts.BaseURL
+	if baseURL == "" {
+		baseURL = client.BaseURL
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	u.Path = path.Join(u.Path, "video", "v1", "assets", url.PathEscape(aSSETID), "shots")
+	req, err := http.NewRequestWithContext(ctx, "GET", u.String(), nil)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	for _, name := range []string{"accessToken", "authorizationToken"} {
+		auth, ok := client.Auth[name]
+		if ok {
+			u = auth.Apply(req, u)
+		}
+	}
+	req.URL = u
+	for k, v := range opts.Headers {
+		req.Header.Set(k, v)
+	}
+	return Execute[*GetAssetShotsResponse](client, req, opts)
+}
+
+// GET /video/v1/assets/{ASSET_ID}/shots
+func (a *NetHTTPAssetsAPI) GetAssetShotsWithResponse(ctx context.Context, aSSETID string, opts RequestOptions) (result *GetAssetShotsResponse, resp *http.Response, err error) {
+	client := opts.Client
+	if client == nil {
+		client = a.client
+	}
+	if client == nil {
+		err = Wrap(APIErrorKindTransport, errors.New("APIClient is nil"))
+		return
+	}
+	baseURL := opts.BaseURL
+	if baseURL == "" {
+		baseURL = client.BaseURL
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	u.Path = path.Join(u.Path, "video", "v1", "assets", url.PathEscape(aSSETID), "shots")
+	req, err := http.NewRequestWithContext(ctx, "GET", u.String(), nil)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	for _, name := range []string{"accessToken", "authorizationToken"} {
+		auth, ok := client.Auth[name]
+		if ok {
+			u = auth.Apply(req, u)
+		}
+	}
+	req.URL = u
+	for k, v := range opts.Headers {
+		req.Header.Set(k, v)
+	}
+	return ExecuteWithResponse[*GetAssetShotsResponse](client, req, opts)
+}
+
+// POST /video/v1/assets/{ASSET_ID}/shots
+func (a *NetHTTPAssetsAPI) GenerateAssetShots(ctx context.Context, aSSETID string, body *GenerateAssetShotsRequest, opts RequestOptions) (result *GenerateAssetShotsResponse, err error) {
+	client := opts.Client
+	if client == nil {
+		client = a.client
+	}
+	if client == nil {
+		err = Wrap(APIErrorKindTransport, errors.New("APIClient is nil"))
+		return
+	}
+	baseURL := opts.BaseURL
+	if baseURL == "" {
+		baseURL = client.BaseURL
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	u.Path = path.Join(u.Path, "video", "v1", "assets", url.PathEscape(aSSETID), "shots")
+	req, err := http.NewRequestWithContext(ctx, "POST", u.String(), nil)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	payload, err := json.Marshal(body)
+	if err != nil {
+		err = Wrap(APIErrorKindEncoding, err)
+		return
+	}
+	req.Body = io.NopCloser(bytes.NewReader(payload))
+	req.ContentLength = int64(len(payload))
+	req.Header.Set("Content-Type", "application/json")
+	for _, name := range []string{"accessToken", "authorizationToken"} {
+		auth, ok := client.Auth[name]
+		if ok {
+			u = auth.Apply(req, u)
+		}
+	}
+	req.URL = u
+	for k, v := range opts.Headers {
+		req.Header.Set(k, v)
+	}
+	return Execute[*GenerateAssetShotsResponse](client, req, opts)
+}
+
+// POST /video/v1/assets/{ASSET_ID}/shots
+func (a *NetHTTPAssetsAPI) GenerateAssetShotsWithResponse(ctx context.Context, aSSETID string, body *GenerateAssetShotsRequest, opts RequestOptions) (result *GenerateAssetShotsResponse, resp *http.Response, err error) {
+	client := opts.Client
+	if client == nil {
+		client = a.client
+	}
+	if client == nil {
+		err = Wrap(APIErrorKindTransport, errors.New("APIClient is nil"))
+		return
+	}
+	baseURL := opts.BaseURL
+	if baseURL == "" {
+		baseURL = client.BaseURL
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	u.Path = path.Join(u.Path, "video", "v1", "assets", url.PathEscape(aSSETID), "shots")
+	req, err := http.NewRequestWithContext(ctx, "POST", u.String(), nil)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	payload, err := json.Marshal(body)
+	if err != nil {
+		err = Wrap(APIErrorKindEncoding, err)
+		return
+	}
+	req.Body = io.NopCloser(bytes.NewReader(payload))
+	req.ContentLength = int64(len(payload))
+	req.Header.Set("Content-Type", "application/json")
+	for _, name := range []string{"accessToken", "authorizationToken"} {
+		auth, ok := client.Auth[name]
+		if ok {
+			u = auth.Apply(req, u)
+		}
+	}
+	req.URL = u
+	for k, v := range opts.Headers {
+		req.Header.Set(k, v)
+	}
+	return ExecuteWithResponse[*GenerateAssetShotsResponse](client, req, opts)
+}
+
+// DELETE /video/v1/assets/{ASSET_ID}/shots
+func (a *NetHTTPAssetsAPI) DeleteAssetShots(ctx context.Context, aSSETID string, opts RequestOptions) (err error) {
+	client := opts.Client
+	if client == nil {
+		client = a.client
+	}
+	if client == nil {
+		err = Wrap(APIErrorKindTransport, errors.New("APIClient is nil"))
+		return
+	}
+	baseURL := opts.BaseURL
+	if baseURL == "" {
+		baseURL = client.BaseURL
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	u.Path = path.Join(u.Path, "video", "v1", "assets", url.PathEscape(aSSETID), "shots")
+	req, err := http.NewRequestWithContext(ctx, "DELETE", u.String(), nil)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	for _, name := range []string{"accessToken", "authorizationToken"} {
+		auth, ok := client.Auth[name]
+		if ok {
+			u = auth.Apply(req, u)
+		}
+	}
+	req.URL = u
+	for k, v := range opts.Headers {
+		req.Header.Set(k, v)
+	}
+	return ExecuteUnit(client, req, opts)
+}
+
+// DELETE /video/v1/assets/{ASSET_ID}/shots
+func (a *NetHTTPAssetsAPI) DeleteAssetShotsWithResponse(ctx context.Context, aSSETID string, opts RequestOptions) (resp *http.Response, err error) {
+	client := opts.Client
+	if client == nil {
+		client = a.client
+	}
+	if client == nil {
+		err = Wrap(APIErrorKindTransport, errors.New("APIClient is nil"))
+		return
+	}
+	baseURL := opts.BaseURL
+	if baseURL == "" {
+		baseURL = client.BaseURL
+	}
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	u.Path = path.Join(u.Path, "video", "v1", "assets", url.PathEscape(aSSETID), "shots")
+	req, err := http.NewRequestWithContext(ctx, "DELETE", u.String(), nil)
+	if err != nil {
+		err = Wrap(APIErrorKindTransport, err)
+		return
+	}
+	for _, name := range []string{"accessToken", "authorizationToken"} {
+		auth, ok := client.Auth[name]
+		if ok {
+			u = auth.Apply(req, u)
+		}
+	}
+	req.URL = u
+	for k, v := range opts.Headers {
+		req.Header.Set(k, v)
+	}
+	return ExecuteUnitWithResponse(client, req, opts)
 }

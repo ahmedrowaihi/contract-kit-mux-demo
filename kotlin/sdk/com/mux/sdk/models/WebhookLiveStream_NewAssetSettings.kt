@@ -8,7 +8,6 @@ public data class WebhookLiveStream_NewAssetSettings(
     public val inputs: List<WebhookLiveStream_NewAssetSettings_Inputs>? = null,
     @SerialName("playback_policies") public val playbackPolicies: List<WebhookLiveStream_NewAssetSettings_PlaybackPolicies>? = null,
     @SerialName("advanced_playback_policies") public val advancedPlaybackPolicies: List<WebhookLiveStream_NewAssetSettings_AdvancedPlaybackPolicies>? = null,
-    @SerialName("per_title_encode") public val perTitleEncode: Boolean? = null,
     public val passthrough: String? = null,
     @SerialName("mp4_support") public val mp4Support: WebhookLiveStream_NewAssetSettings_Mp4Support? = null,
     @SerialName("normalize_audio") public val normalizeAudio: Boolean? = null,
@@ -20,4 +19,6 @@ public data class WebhookLiveStream_NewAssetSettings(
     @SerialName("static_renditions") public val staticRenditions: List<WebhookLiveStream_NewAssetSettings_StaticRenditions>? = null,
     public val meta: WebhookLiveStream_NewAssetSettings_Meta? = null,
     @SerialName("copy_overlays") public val copyOverlays: Boolean? = null,
+    public val directives: List<WebhookLiveStream_NewAssetSettings_Directives>? = null,
+    @SerialName("generate_shots") public val generateShots: Boolean? = null,
 )

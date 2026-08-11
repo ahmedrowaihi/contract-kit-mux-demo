@@ -10,4 +10,5 @@ public data class ModerateJobParameters(
     public val thresholds: ModerateJobParameters_Thresholds? = null,
     @SerialName("sampling_interval") public val samplingInterval: Int? = null,
     @SerialName("max_samples") public val maxSamples: Int? = null,
+    @SerialName("on_flagged") public val onFlagged: ActionOnFlagged? = null,
 )

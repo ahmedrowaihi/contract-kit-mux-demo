@@ -12,7 +12,4 @@ public data class BaseWebhookEvent(
     public val `object`: BaseWebhookEvent_Object,
     public val environment: BaseWebhookEvent_Environment,
     public val attempts: List<BaseWebhookEvent_Attempts>,
-    @SerialName("request_id") public val requestId: String? = null,
-    public val accessor: String? = null,
-    @SerialName("accessor_source") public val accessorSource: String? = null,
 )

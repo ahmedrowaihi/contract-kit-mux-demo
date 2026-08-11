@@ -19,7 +19,6 @@ public data class WebhookAsset(
     @SerialName("playback_ids") public val playbackIds: List<WebhookAsset_PlaybackIds>? = null,
     public val tracks: List<WebhookAsset_Tracks>? = null,
     public val errors: WebhookAsset_Errors? = null,
-    @SerialName("per_title_encode") public val perTitleEncode: Boolean? = null,
     @SerialName("upload_id") public val uploadId: String? = null,
     @SerialName("is_live") public val isLive: Boolean? = null,
     public val passthrough: String? = null,
@@ -36,4 +35,7 @@ public data class WebhookAsset(
     @SerialName("ingest_type") public val ingestType: WebhookAsset_IngestType? = null,
     public val meta: WebhookAsset_Meta? = null,
     public val progress: WebhookAsset_Progress,
+    public val directives: List<WebhookAsset_Directives>? = null,
+    @SerialName("generate_shots") public val generateShots: Boolean? = null,
+    public val shots: WebhookAsset_Shots? = null,
 )

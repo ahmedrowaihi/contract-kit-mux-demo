@@ -276,3 +276,47 @@ public suspend fun AssetsApi.generateAssetTrackSubtitlesWithResponse(
 ): Pair<GenerateTrackSubtitlesResponse, Response> {
     return this.generateAssetTrackSubtitlesWithResponse(ASSETID = ASSETID, TRACKID = TRACKID, body = body, options = RequestOptions())
 }
+
+/** GET /video/v1/assets/{ASSET_ID}/shots */
+public suspend fun AssetsApi.getAssetShots(
+    ASSETID: String
+): GetAssetShotsResponse {
+    return this.getAssetShots(ASSETID = ASSETID, options = RequestOptions())
+}
+
+/** GET /video/v1/assets/{ASSET_ID}/shots */
+public suspend fun AssetsApi.getAssetShotsWithResponse(
+    ASSETID: String
+): Pair<GetAssetShotsResponse, Response> {
+    return this.getAssetShotsWithResponse(ASSETID = ASSETID, options = RequestOptions())
+}
+
+/** POST /video/v1/assets/{ASSET_ID}/shots */
+public suspend fun AssetsApi.generateAssetShots(
+    ASSETID: String,
+    body: GenerateAssetShotsRequest
+): GenerateAssetShotsResponse {
+    return this.generateAssetShots(ASSETID = ASSETID, body = body, options = RequestOptions())
+}
+
+/** POST /video/v1/assets/{ASSET_ID}/shots */
+public suspend fun AssetsApi.generateAssetShotsWithResponse(
+    ASSETID: String,
+    body: GenerateAssetShotsRequest
+): Pair<GenerateAssetShotsResponse, Response> {
+    return this.generateAssetShotsWithResponse(ASSETID = ASSETID, body = body, options = RequestOptions())
+}
+
+/** DELETE /video/v1/assets/{ASSET_ID}/shots */
+public suspend fun AssetsApi.deleteAssetShots(
+    ASSETID: String
+) {
+    this.deleteAssetShots(ASSETID = ASSETID, options = RequestOptions())
+}
+
+/** DELETE /video/v1/assets/{ASSET_ID}/shots */
+public suspend fun AssetsApi.deleteAssetShotsWithResponse(
+    ASSETID: String
+): Response {
+    return this.deleteAssetShotsWithResponse(ASSETID = ASSETID, options = RequestOptions())
+}

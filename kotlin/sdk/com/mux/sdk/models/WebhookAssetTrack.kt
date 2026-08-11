@@ -12,7 +12,6 @@ public data class WebhookAssetTrack(
     @SerialName("max_height") public val maxHeight: Long? = null,
     @SerialName("max_frame_rate") public val maxFrameRate: Double? = null,
     @SerialName("max_channels") public val maxChannels: Long? = null,
-    @SerialName("max_channel_layout") public val maxChannelLayout: String? = null,
     @SerialName("text_type") public val textType: WebhookAssetTrack_TextType? = null,
     @SerialName("text_source") public val textSource: WebhookAssetTrack_TextSource? = null,
     @SerialName("language_code") public val languageCode: String? = null,

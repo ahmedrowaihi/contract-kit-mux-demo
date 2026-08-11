@@ -975,4 +975,166 @@ public class OkHttpAssetsApi(
         }
         return client.executeWithResponse(builder.build(), GenerateTrackSubtitlesResponse.serializer(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator, responseTransformer = options.responseTransformer)
     }
+
+    /** GET /video/v1/assets/{ASSET_ID}/shots */
+    public override suspend fun getAssetShots(
+        ASSETID: String,
+        options: RequestOptions
+    ): GetAssetShotsResponse {
+        val client = options.client ?: this.client
+        val baseUrl = options.baseUrl ?: client.baseUrl
+        var urlBuilder = baseUrl.newBuilder()
+        urlBuilder.addPathSegment("video")
+        urlBuilder.addPathSegment("v1")
+        urlBuilder.addPathSegment("assets")
+        urlBuilder.addPathSegment(ASSETID)
+        urlBuilder.addPathSegment("shots")
+        val url = urlBuilder.build()
+        val builder = Request.Builder().url(url).method("GET", null)
+        var currentUrl = url
+        for (schemeName in listOf("accessToken", "authorizationToken")) {
+            client.auth[schemeName]?.let { auth -> currentUrl = auth.apply(builder, currentUrl) }
+        }
+        builder.url(currentUrl)
+        for (header in options.headers) {
+            builder.header(header.key, header.value)
+        }
+        return client.execute(builder.build(), GetAssetShotsResponse.serializer(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator, responseTransformer = options.responseTransformer)
+    }
+
+    /** GET /video/v1/assets/{ASSET_ID}/shots */
+    public override suspend fun getAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions
+    ): Pair<GetAssetShotsResponse, Response> {
+        val client = options.client ?: this.client
+        val baseUrl = options.baseUrl ?: client.baseUrl
+        var urlBuilder = baseUrl.newBuilder()
+        urlBuilder.addPathSegment("video")
+        urlBuilder.addPathSegment("v1")
+        urlBuilder.addPathSegment("assets")
+        urlBuilder.addPathSegment(ASSETID)
+        urlBuilder.addPathSegment("shots")
+        val url = urlBuilder.build()
+        val builder = Request.Builder().url(url).method("GET", null)
+        var currentUrl = url
+        for (schemeName in listOf("accessToken", "authorizationToken")) {
+            client.auth[schemeName]?.let { auth -> currentUrl = auth.apply(builder, currentUrl) }
+        }
+        builder.url(currentUrl)
+        for (header in options.headers) {
+            builder.header(header.key, header.value)
+        }
+        return client.executeWithResponse(builder.build(), GetAssetShotsResponse.serializer(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator, responseTransformer = options.responseTransformer)
+    }
+
+    /** POST /video/v1/assets/{ASSET_ID}/shots */
+    public override suspend fun generateAssetShots(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions
+    ): GenerateAssetShotsResponse {
+        val client = options.client ?: this.client
+        val baseUrl = options.baseUrl ?: client.baseUrl
+        var urlBuilder = baseUrl.newBuilder()
+        urlBuilder.addPathSegment("video")
+        urlBuilder.addPathSegment("v1")
+        urlBuilder.addPathSegment("assets")
+        urlBuilder.addPathSegment(ASSETID)
+        urlBuilder.addPathSegment("shots")
+        val url = urlBuilder.build()
+        val builder = Request.Builder().url(url).method("POST", null)
+        val payload = client.json.encodeToString(GenerateAssetShotsRequest.serializer(), body)
+        builder.method("POST", payload.toRequestBody("application/json".toMediaType()))
+        var currentUrl = url
+        for (schemeName in listOf("accessToken", "authorizationToken")) {
+            client.auth[schemeName]?.let { auth -> currentUrl = auth.apply(builder, currentUrl) }
+        }
+        builder.url(currentUrl)
+        for (header in options.headers) {
+            builder.header(header.key, header.value)
+        }
+        return client.execute(builder.build(), GenerateAssetShotsResponse.serializer(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator, responseTransformer = options.responseTransformer)
+    }
+
+    /** POST /video/v1/assets/{ASSET_ID}/shots */
+    public override suspend fun generateAssetShotsWithResponse(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions
+    ): Pair<GenerateAssetShotsResponse, Response> {
+        val client = options.client ?: this.client
+        val baseUrl = options.baseUrl ?: client.baseUrl
+        var urlBuilder = baseUrl.newBuilder()
+        urlBuilder.addPathSegment("video")
+        urlBuilder.addPathSegment("v1")
+        urlBuilder.addPathSegment("assets")
+        urlBuilder.addPathSegment(ASSETID)
+        urlBuilder.addPathSegment("shots")
+        val url = urlBuilder.build()
+        val builder = Request.Builder().url(url).method("POST", null)
+        val payload = client.json.encodeToString(GenerateAssetShotsRequest.serializer(), body)
+        builder.method("POST", payload.toRequestBody("application/json".toMediaType()))
+        var currentUrl = url
+        for (schemeName in listOf("accessToken", "authorizationToken")) {
+            client.auth[schemeName]?.let { auth -> currentUrl = auth.apply(builder, currentUrl) }
+        }
+        builder.url(currentUrl)
+        for (header in options.headers) {
+            builder.header(header.key, header.value)
+        }
+        return client.executeWithResponse(builder.build(), GenerateAssetShotsResponse.serializer(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator, responseTransformer = options.responseTransformer)
+    }
+
+    /** DELETE /video/v1/assets/{ASSET_ID}/shots */
+    public override suspend fun deleteAssetShots(
+        ASSETID: String,
+        options: RequestOptions
+    ) {
+        val client = options.client ?: this.client
+        val baseUrl = options.baseUrl ?: client.baseUrl
+        var urlBuilder = baseUrl.newBuilder()
+        urlBuilder.addPathSegment("video")
+        urlBuilder.addPathSegment("v1")
+        urlBuilder.addPathSegment("assets")
+        urlBuilder.addPathSegment(ASSETID)
+        urlBuilder.addPathSegment("shots")
+        val url = urlBuilder.build()
+        val builder = Request.Builder().url(url).method("DELETE", null)
+        var currentUrl = url
+        for (schemeName in listOf("accessToken", "authorizationToken")) {
+            client.auth[schemeName]?.let { auth -> currentUrl = auth.apply(builder, currentUrl) }
+        }
+        builder.url(currentUrl)
+        for (header in options.headers) {
+            builder.header(header.key, header.value)
+        }
+        client.executeUnit(builder.build(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator)
+    }
+
+    /** DELETE /video/v1/assets/{ASSET_ID}/shots */
+    public override suspend fun deleteAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions
+    ): Response {
+        val client = options.client ?: this.client
+        val baseUrl = options.baseUrl ?: client.baseUrl
+        var urlBuilder = baseUrl.newBuilder()
+        urlBuilder.addPathSegment("video")
+        urlBuilder.addPathSegment("v1")
+        urlBuilder.addPathSegment("assets")
+        urlBuilder.addPathSegment(ASSETID)
+        urlBuilder.addPathSegment("shots")
+        val url = urlBuilder.build()
+        val builder = Request.Builder().url(url).method("DELETE", null)
+        var currentUrl = url
+        for (schemeName in listOf("accessToken", "authorizationToken")) {
+            client.auth[schemeName]?.let { auth -> currentUrl = auth.apply(builder, currentUrl) }
+        }
+        builder.url(currentUrl)
+        for (header in options.headers) {
+            builder.header(header.key, header.value)
+        }
+        return client.executeUnitWithResponse(builder.build(), timeout = options.timeout, extraInterceptors = options.requestInterceptors, responseValidator = options.responseValidator)
+    }
 }

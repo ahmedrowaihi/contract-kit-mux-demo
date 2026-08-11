@@ -9,5 +9,5 @@ public data class OverallValues(
     @SerialName("total_watch_time") public val totalWatchTime: Long,
     @SerialName("total_views") public val totalViews: Long,
     @SerialName("total_playing_time") public val totalPlayingTime: Long,
-    @SerialName("global_value") public val globalValue: Double,
+    @SerialName("global_value") public val globalValue: Double? = null,
 )

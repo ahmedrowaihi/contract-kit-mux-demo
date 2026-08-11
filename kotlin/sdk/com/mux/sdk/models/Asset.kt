@@ -19,7 +19,6 @@ public data class Asset(
     @SerialName("playback_ids") public val playbackIds: List<PlaybackID>? = null,
     public val tracks: List<Track>? = null,
     public val errors: Asset_Errors? = null,
-    @SerialName("per_title_encode") public val perTitleEncode: Boolean? = null,
     @SerialName("upload_id") public val uploadId: String? = null,
     @SerialName("is_live") public val isLive: Boolean? = null,
     public val passthrough: String? = null,
@@ -36,4 +35,7 @@ public data class Asset(
     @SerialName("ingest_type") public val ingestType: Asset_IngestType? = null,
     public val meta: AssetMetadata? = null,
     public val progress: AssetProgress,
+    public val directives: List<AssetDirective>? = null,
+    @SerialName("generate_shots") public val generateShots: Boolean? = null,
+    public val shots: AssetShots? = null,
 )

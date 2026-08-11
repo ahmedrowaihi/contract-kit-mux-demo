@@ -4,6 +4,7 @@ public struct TranslateCaptionsJob: Codable {
     public let id: String
     public let passthrough: String?
     public let unitsConsumed: Int
+    public let directive: JobDirectiveContext?
     public let createdAt: Int
     public let updatedAt: Int
     public let workflow: TranslateCaptionsJob_Workflow
@@ -17,6 +18,7 @@ public struct TranslateCaptionsJob: Codable {
         id: String,
         passthrough: String? = nil,
         unitsConsumed: Int,
+        directive: JobDirectiveContext? = nil,
         createdAt: Int,
         updatedAt: Int,
         workflow: TranslateCaptionsJob_Workflow,
@@ -29,6 +31,7 @@ public struct TranslateCaptionsJob: Codable {
         self.id = id
         self.passthrough = passthrough
         self.unitsConsumed = unitsConsumed
+        self.directive = directive
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.workflow = workflow
@@ -43,6 +46,7 @@ public struct TranslateCaptionsJob: Codable {
         case id
         case passthrough
         case unitsConsumed = "units_consumed"
+        case directive
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case workflow

@@ -274,4 +274,48 @@ public extension AssetsAPI {
     ) async throws -> (GenerateTrackSubtitlesResponse, HTTPURLResponse) {
         return try await self.generateAssetTrackSubtitlesWithResponse(ASSETID: ASSETID, TRACKID: TRACKID, body: body, options: RequestOptions())
     }
+
+    /// GET /video/v1/assets/{ASSET_ID}/shots
+    func getAssetShots(
+        ASSETID: String
+    ) async throws -> GetAssetShotsResponse {
+        return try await self.getAssetShots(ASSETID: ASSETID, options: RequestOptions())
+    }
+
+    /// GET /video/v1/assets/{ASSET_ID}/shots
+    func getAssetShotsWithResponse(
+        ASSETID: String
+    ) async throws -> (GetAssetShotsResponse, HTTPURLResponse) {
+        return try await self.getAssetShotsWithResponse(ASSETID: ASSETID, options: RequestOptions())
+    }
+
+    /// POST /video/v1/assets/{ASSET_ID}/shots
+    func generateAssetShots(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest
+    ) async throws -> GenerateAssetShotsResponse {
+        return try await self.generateAssetShots(ASSETID: ASSETID, body: body, options: RequestOptions())
+    }
+
+    /// POST /video/v1/assets/{ASSET_ID}/shots
+    func generateAssetShotsWithResponse(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest
+    ) async throws -> (GenerateAssetShotsResponse, HTTPURLResponse) {
+        return try await self.generateAssetShotsWithResponse(ASSETID: ASSETID, body: body, options: RequestOptions())
+    }
+
+    /// DELETE /video/v1/assets/{ASSET_ID}/shots
+    func deleteAssetShots(
+        ASSETID: String
+    ) async throws {
+        try await self.deleteAssetShots(ASSETID: ASSETID, options: RequestOptions())
+    }
+
+    /// DELETE /video/v1/assets/{ASSET_ID}/shots
+    func deleteAssetShotsWithResponse(
+        ASSETID: String
+    ) async throws -> HTTPURLResponse {
+        return try await self.deleteAssetShotsWithResponse(ASSETID: ASSETID, options: RequestOptions())
+    }
 }

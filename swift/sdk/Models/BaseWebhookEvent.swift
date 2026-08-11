@@ -7,9 +7,6 @@ public struct BaseWebhookEvent: Codable {
     public let object: BaseWebhookEvent_Object
     public let environment: BaseWebhookEvent_Environment
     public let attempts: [BaseWebhookEvent_Attempts]
-    public let requestId: String?
-    public let accessor: String?
-    public let accessorSource: String?
 
     public init(
         type: String,
@@ -17,10 +14,7 @@ public struct BaseWebhookEvent: Codable {
         createdAt: Date,
         object: BaseWebhookEvent_Object,
         environment: BaseWebhookEvent_Environment,
-        attempts: [BaseWebhookEvent_Attempts],
-        requestId: String? = nil,
-        accessor: String? = nil,
-        accessorSource: String? = nil
+        attempts: [BaseWebhookEvent_Attempts]
     ) {
         self.type = type
         self.id = id
@@ -28,9 +22,6 @@ public struct BaseWebhookEvent: Codable {
         self.object = object
         self.environment = environment
         self.attempts = attempts
-        self.requestId = requestId
-        self.accessor = accessor
-        self.accessorSource = accessorSource
     }
 
     enum CodingKeys: String, CodingKey {
@@ -40,8 +31,5 @@ public struct BaseWebhookEvent: Codable {
         case object
         case environment
         case attempts
-        case requestId = "request_id"
-        case accessor
-        case accessorSource = "accessor_source"
     }
 }

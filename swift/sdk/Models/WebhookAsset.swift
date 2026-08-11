@@ -15,7 +15,6 @@ public struct WebhookAsset: Codable {
     public let playbackIds: [WebhookAsset_PlaybackIds]?
     public let tracks: [WebhookAsset_Tracks]?
     public let errors: WebhookAsset_Errors?
-    public let perTitleEncode: Bool?
     public let uploadId: String?
     public let isLive: Bool?
     public let passthrough: String?
@@ -32,6 +31,9 @@ public struct WebhookAsset: Codable {
     public let ingestType: WebhookAsset_IngestType?
     public let meta: WebhookAsset_Meta?
     public let progress: WebhookAsset_Progress
+    public let directives: [WebhookAsset_Directives]?
+    public let generateShots: Bool?
+    public let shots: WebhookAsset_Shots?
 
     public init(
         id: String,
@@ -48,7 +50,6 @@ public struct WebhookAsset: Codable {
         playbackIds: [WebhookAsset_PlaybackIds]? = nil,
         tracks: [WebhookAsset_Tracks]? = nil,
         errors: WebhookAsset_Errors? = nil,
-        perTitleEncode: Bool? = nil,
         uploadId: String? = nil,
         isLive: Bool? = nil,
         passthrough: String? = nil,
@@ -64,7 +65,10 @@ public struct WebhookAsset: Codable {
         test: Bool? = nil,
         ingestType: WebhookAsset_IngestType? = nil,
         meta: WebhookAsset_Meta? = nil,
-        progress: WebhookAsset_Progress
+        progress: WebhookAsset_Progress,
+        directives: [WebhookAsset_Directives]? = nil,
+        generateShots: Bool? = nil,
+        shots: WebhookAsset_Shots? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -80,7 +84,6 @@ public struct WebhookAsset: Codable {
         self.playbackIds = playbackIds
         self.tracks = tracks
         self.errors = errors
-        self.perTitleEncode = perTitleEncode
         self.uploadId = uploadId
         self.isLive = isLive
         self.passthrough = passthrough
@@ -97,6 +100,9 @@ public struct WebhookAsset: Codable {
         self.ingestType = ingestType
         self.meta = meta
         self.progress = progress
+        self.directives = directives
+        self.generateShots = generateShots
+        self.shots = shots
     }
 
     enum CodingKeys: String, CodingKey {
@@ -114,7 +120,6 @@ public struct WebhookAsset: Codable {
         case playbackIds = "playback_ids"
         case tracks
         case errors
-        case perTitleEncode = "per_title_encode"
         case uploadId = "upload_id"
         case isLive = "is_live"
         case passthrough
@@ -131,5 +136,8 @@ public struct WebhookAsset: Codable {
         case ingestType = "ingest_type"
         case meta
         case progress
+        case directives
+        case generateShots = "generate_shots"
+        case shots
     }
 }

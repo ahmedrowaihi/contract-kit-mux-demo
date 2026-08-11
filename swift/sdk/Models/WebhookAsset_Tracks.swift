@@ -8,7 +8,6 @@ public struct WebhookAsset_Tracks: Codable {
     public let maxHeight: Int64?
     public let maxFrameRate: Double?
     public let maxChannels: Int64?
-    public let maxChannelLayout: String?
     public let textType: WebhookAsset_Tracks_TextType?
     public let textSource: WebhookAsset_Tracks_TextSource?
     public let languageCode: String?
@@ -28,7 +27,6 @@ public struct WebhookAsset_Tracks: Codable {
         maxHeight: Int64? = nil,
         maxFrameRate: Double? = nil,
         maxChannels: Int64? = nil,
-        maxChannelLayout: String? = nil,
         textType: WebhookAsset_Tracks_TextType? = nil,
         textSource: WebhookAsset_Tracks_TextSource? = nil,
         languageCode: String? = nil,
@@ -47,7 +45,6 @@ public struct WebhookAsset_Tracks: Codable {
         self.maxHeight = maxHeight
         self.maxFrameRate = maxFrameRate
         self.maxChannels = maxChannels
-        self.maxChannelLayout = maxChannelLayout
         self.textType = textType
         self.textSource = textSource
         self.languageCode = languageCode
@@ -68,7 +65,6 @@ public struct WebhookAsset_Tracks: Codable {
         case maxHeight = "max_height"
         case maxFrameRate = "max_frame_rate"
         case maxChannels = "max_channels"
-        case maxChannelLayout = "max_channel_layout"
         case textType = "text_type"
         case textSource = "text_source"
         case languageCode = "language_code"

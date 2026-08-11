@@ -920,4 +920,154 @@ public final class URLSessionAssetsAPI: AssetsAPI {
         }
         return try await client.executeWithResponse(request, as: GenerateTrackSubtitlesResponse.self, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator, responseTransformer: options.responseTransformer)
     }
+
+    /// GET /video/v1/assets/{ASSET_ID}/shots
+    public func getAssetShots(
+        ASSETID: String,
+        options: RequestOptions = RequestOptions()
+    ) async throws -> GetAssetShotsResponse {
+        let client = options.client ?? self.client
+        let baseURL = options.baseURL ?? client.baseURL
+        let url = baseURL.appendingPathComponent("video").appendingPathComponent("v1").appendingPathComponent("assets").appendingPathComponent("\(ASSETID)").appendingPathComponent("shots")
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        if let timeout = options.timeout {
+            request.timeoutInterval = timeout
+        }
+        for schemeName in ["accessToken", "authorizationToken"] {
+            if let auth = client.auth[schemeName] {
+                request = auth.apply(to: request)
+            }
+        }
+        for header in options.headers {
+            request.setValue(header.value, forHTTPHeaderField: header.key)
+        }
+        return try await client.execute(request, as: GetAssetShotsResponse.self, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator, responseTransformer: options.responseTransformer)
+    }
+
+    /// GET /video/v1/assets/{ASSET_ID}/shots
+    public func getAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions = RequestOptions()
+    ) async throws -> (GetAssetShotsResponse, HTTPURLResponse) {
+        let client = options.client ?? self.client
+        let baseURL = options.baseURL ?? client.baseURL
+        let url = baseURL.appendingPathComponent("video").appendingPathComponent("v1").appendingPathComponent("assets").appendingPathComponent("\(ASSETID)").appendingPathComponent("shots")
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        if let timeout = options.timeout {
+            request.timeoutInterval = timeout
+        }
+        for schemeName in ["accessToken", "authorizationToken"] {
+            if let auth = client.auth[schemeName] {
+                request = auth.apply(to: request)
+            }
+        }
+        for header in options.headers {
+            request.setValue(header.value, forHTTPHeaderField: header.key)
+        }
+        return try await client.executeWithResponse(request, as: GetAssetShotsResponse.self, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator, responseTransformer: options.responseTransformer)
+    }
+
+    /// POST /video/v1/assets/{ASSET_ID}/shots
+    public func generateAssetShots(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions = RequestOptions()
+    ) async throws -> GenerateAssetShotsResponse {
+        let client = options.client ?? self.client
+        let baseURL = options.baseURL ?? client.baseURL
+        let url = baseURL.appendingPathComponent("video").appendingPathComponent("v1").appendingPathComponent("assets").appendingPathComponent("\(ASSETID)").appendingPathComponent("shots")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        if let timeout = options.timeout {
+            request.timeoutInterval = timeout
+        }
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try client.encoder.encode(body)
+        for schemeName in ["accessToken", "authorizationToken"] {
+            if let auth = client.auth[schemeName] {
+                request = auth.apply(to: request)
+            }
+        }
+        for header in options.headers {
+            request.setValue(header.value, forHTTPHeaderField: header.key)
+        }
+        return try await client.execute(request, as: GenerateAssetShotsResponse.self, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator, responseTransformer: options.responseTransformer)
+    }
+
+    /// POST /video/v1/assets/{ASSET_ID}/shots
+    public func generateAssetShotsWithResponse(
+        ASSETID: String,
+        body: GenerateAssetShotsRequest,
+        options: RequestOptions = RequestOptions()
+    ) async throws -> (GenerateAssetShotsResponse, HTTPURLResponse) {
+        let client = options.client ?? self.client
+        let baseURL = options.baseURL ?? client.baseURL
+        let url = baseURL.appendingPathComponent("video").appendingPathComponent("v1").appendingPathComponent("assets").appendingPathComponent("\(ASSETID)").appendingPathComponent("shots")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        if let timeout = options.timeout {
+            request.timeoutInterval = timeout
+        }
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try client.encoder.encode(body)
+        for schemeName in ["accessToken", "authorizationToken"] {
+            if let auth = client.auth[schemeName] {
+                request = auth.apply(to: request)
+            }
+        }
+        for header in options.headers {
+            request.setValue(header.value, forHTTPHeaderField: header.key)
+        }
+        return try await client.executeWithResponse(request, as: GenerateAssetShotsResponse.self, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator, responseTransformer: options.responseTransformer)
+    }
+
+    /// DELETE /video/v1/assets/{ASSET_ID}/shots
+    public func deleteAssetShots(
+        ASSETID: String,
+        options: RequestOptions = RequestOptions()
+    ) async throws {
+        let client = options.client ?? self.client
+        let baseURL = options.baseURL ?? client.baseURL
+        let url = baseURL.appendingPathComponent("video").appendingPathComponent("v1").appendingPathComponent("assets").appendingPathComponent("\(ASSETID)").appendingPathComponent("shots")
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        if let timeout = options.timeout {
+            request.timeoutInterval = timeout
+        }
+        for schemeName in ["accessToken", "authorizationToken"] {
+            if let auth = client.auth[schemeName] {
+                request = auth.apply(to: request)
+            }
+        }
+        for header in options.headers {
+            request.setValue(header.value, forHTTPHeaderField: header.key)
+        }
+        try await client.execute(request, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator)
+    }
+
+    /// DELETE /video/v1/assets/{ASSET_ID}/shots
+    public func deleteAssetShotsWithResponse(
+        ASSETID: String,
+        options: RequestOptions = RequestOptions()
+    ) async throws -> HTTPURLResponse {
+        let client = options.client ?? self.client
+        let baseURL = options.baseURL ?? client.baseURL
+        let url = baseURL.appendingPathComponent("video").appendingPathComponent("v1").appendingPathComponent("assets").appendingPathComponent("\(ASSETID)").appendingPathComponent("shots")
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        if let timeout = options.timeout {
+            request.timeoutInterval = timeout
+        }
+        for schemeName in ["accessToken", "authorizationToken"] {
+            if let auth = client.auth[schemeName] {
+                request = auth.apply(to: request)
+            }
+        }
+        for header in options.headers {
+            request.setValue(header.value, forHTTPHeaderField: header.key)
+        }
+        return try await client.executeWithResponse(request, extraInterceptors: options.requestInterceptors, responseValidator: options.responseValidator)
+    }
 }

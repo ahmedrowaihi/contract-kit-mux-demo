@@ -3,7 +3,7 @@ import Foundation
 public struct BaseWebhookEvent_Attempts: Codable {
     public let webhookId: Int?
     public let responseStatusCode: Int?
-    public let responseHeaders: [String: Any]?
+    public let responseHeaders: [String: String]?
     public let responseBody: String?
     public let maxAttempts: Int?
     public let id: String?
@@ -13,7 +13,7 @@ public struct BaseWebhookEvent_Attempts: Codable {
     public init(
         webhookId: Int? = nil,
         responseStatusCode: Int? = nil,
-        responseHeaders: [String: Any]? = nil,
+        responseHeaders: [String: String]? = nil,
         responseBody: String? = nil,
         maxAttempts: Int? = nil,
         id: String? = nil,

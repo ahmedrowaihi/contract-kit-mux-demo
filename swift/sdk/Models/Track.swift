@@ -8,7 +8,6 @@ public struct Track: Codable {
     public let maxHeight: Int64?
     public let maxFrameRate: Double?
     public let maxChannels: Int64?
-    public let maxChannelLayout: String?
     public let textType: Track_TextType?
     public let textSource: Track_TextSource?
     public let languageCode: String?
@@ -27,7 +26,6 @@ public struct Track: Codable {
         maxHeight: Int64? = nil,
         maxFrameRate: Double? = nil,
         maxChannels: Int64? = nil,
-        maxChannelLayout: String? = nil,
         textType: Track_TextType? = nil,
         textSource: Track_TextSource? = nil,
         languageCode: String? = nil,
@@ -45,7 +43,6 @@ public struct Track: Codable {
         self.maxHeight = maxHeight
         self.maxFrameRate = maxFrameRate
         self.maxChannels = maxChannels
-        self.maxChannelLayout = maxChannelLayout
         self.textType = textType
         self.textSource = textSource
         self.languageCode = languageCode
@@ -65,7 +62,6 @@ public struct Track: Codable {
         case maxHeight = "max_height"
         case maxFrameRate = "max_frame_rate"
         case maxChannels = "max_channels"
-        case maxChannelLayout = "max_channel_layout"
         case textType = "text_type"
         case textSource = "text_source"
         case languageCode = "language_code"
